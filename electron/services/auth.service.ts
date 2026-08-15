@@ -3,14 +3,31 @@ import { supabaseDataSource } from './supabase.service';
 import { connectivityService } from './connectivity.service';
 import { prisma } from './prisma';
 import bcrypt from 'bcryptjs';
+import { safeStorage, app } from 'electron';
+import fs from 'node:fs';
+import path from 'node:path';
+
+function parseJwt(token: string) {
+  try {
+    const base64Url = token.split('.')[1];
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(
+      atob(base64)
+        .split('')
+        .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+        .join('')
+    );
+    return JSON.parse(jsonPayload);
+  } catch (e) {
+    return null;
+  }
+}
 
 export class AuthService {
   private currentUser: any = null;
   private OFFLINE_AUTH_MAX_DAYS = 7;
+  private authFilePath = path.join(app.getPath('userData'), 'auth.json');
 
-  /**
-   * Hybrid Login: Online (Supabase) fallback to Offline (Local SQLite)
-   */
   async login(email: string, passwordPlain: string) {
     const isOnline = connectivityService.isOnline;
     const userLocal = await userRepository.findByEmail(email);
@@ -18,17 +35,22 @@ export class AuthService {
 
     if (isOnline) {
       try {
-        // Online: attempt Supabase Auth
         const { data, error } = await supabaseDataSource.signInWithPassword(email, passwordPlain);
         if (error) {
           throw new Error(`Supabase Auth Error: ${error.message}`);
         }
 
-        // Ensure local user exists to match permissions
         if (!userLocal) {
           throw new Error("Utilisateur reconnu en ligne mais aucun rôle local n'est assigné.");
         }
         onlineSuccess = true;
+
+        // Stockage sécurisé du JWT
+        if (data.session?.access_token) {
+          this.saveTokenSecurely(data.session.access_token);
+          await supabaseDataSource.setAuthToken(data.session.access_token, data.session.refresh_token || '');
+        }
+
       } catch (err: any) {
         console.warn('Online login failed, falling back to local auth if possible', err);
       }
@@ -47,7 +69,19 @@ export class AuthService {
       throw new Error('Identifiants invalides');
     }
 
-    // Check Offline Expiration
+    // Validation Hors Ligne via safeStorage JWT si disponible
+    let jwtDecoded = null;
+    const savedToken = this.getTokenSecurely();
+    if (savedToken) {
+      jwtDecoded = parseJwt(savedToken);
+      if (jwtDecoded && jwtDecoded.exp * 1000 > Date.now()) {
+        await supabaseDataSource.setAuthToken(savedToken);
+      } else if (!onlineSuccess) {
+        // Token expiré et offline -> on retombe sur la logique locale
+        console.warn('JWT expiré hors ligne');
+      }
+    }
+
     if (!onlineSuccess) {
       if (!userLocal.lastOnlineAuth) {
         throw new Error('Connexion réseau requise pour la première authentification.');
@@ -59,11 +93,10 @@ export class AuthService {
 
       if (diffDays > this.OFFLINE_AUTH_MAX_DAYS) {
         throw new Error(
-          `Connexion refusée : votre dernière connexion en ligne remonte à plus de ${this.OFFLINE_AUTH_MAX_DAYS} jours. Veuillez vous reconnecter à Internet.`,
+          `Connexion refusée : votre dernière connexion en ligne remonte à plus de ${this.OFFLINE_AUTH_MAX_DAYS} jours.`
         );
       }
     } else {
-      // Update lastOnlineAuth locally on successful online login
       await prisma.user.update({
         where: { id: userLocal.id },
         data: { lastOnlineAuth: new Date() },
@@ -73,9 +106,15 @@ export class AuthService {
     const { passwordHash, ...userWithoutPassword } = userLocal;
     const permissions = userLocal.role.permissions.map((p: any) => p.permission.name);
 
+    // Si on a un JWT, on l'attache (ou au moins ses rôles si définis dans app_metadata)
+    // Supabase JWT claims contient souvent { app_metadata: { role: ... } } ou autre
+    // Pour l'instant on garde les rôles locaux pour la compatibilité, mais on pourrait
+    // utiliser le JWT pour valider.
+
     const loggedUser = {
       ...userWithoutPassword,
       permissions,
+      token_exp: jwtDecoded ? jwtDecoded.exp : null
     };
 
     this.currentUser = loggedUser;
@@ -89,6 +128,31 @@ export class AuthService {
 
   logout() {
     this.currentUser = null;
+    if (fs.existsSync(this.authFilePath)) {
+      fs.unlinkSync(this.authFilePath);
+    }
+  }
+
+  private saveTokenSecurely(token: string) {
+    if (safeStorage.isEncryptionAvailable()) {
+      const encrypted = safeStorage.encryptString(token);
+      fs.writeFileSync(this.authFilePath, encrypted);
+    } else {
+      console.warn("safeStorage non disponible, le token ne sera pas stocké");
+    }
+  }
+
+  private getTokenSecurely(): string | null {
+    if (!fs.existsSync(this.authFilePath)) return null;
+    if (!safeStorage.isEncryptionAvailable()) return null;
+
+    try {
+      const encrypted = fs.readFileSync(this.authFilePath);
+      return safeStorage.decryptString(encrypted);
+    } catch (e) {
+      console.error("Erreur de décryptage du token", e);
+      return null;
+    }
   }
 
   async setupInitialAdmin() {

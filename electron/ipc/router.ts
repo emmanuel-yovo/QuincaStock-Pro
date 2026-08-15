@@ -1,5 +1,7 @@
+import { authService } from '../services/auth.service';
 import { ipcMain } from 'electron';
 import { z } from 'zod';
+import { logger } from '../services/log.service';
 import { registerAuthRoutes } from './routes/auth.routes';
 import { registerUserRoutes } from './routes/user.routes';
 import { registerCatalogRoutes } from './routes/catalog.routes';
@@ -57,6 +59,11 @@ export function registerAllIpcRoutes() {
 
 export function registerIpcRoute<T, R>(route: IpcRoute<T, R>) {
   ipcMain.handle(route.channel, async (event, data) => {
+    // Sécurité: Vérification stricte du sender
+    if (!event.senderFrame) {
+      console.error('IPC annulé: SenderFrame manquant');
+      throw new Error('Invalid sender frame');
+    }
     try {
       // 1. Validation des données avec Zod si le schéma est fourni
       let parsedData = data;
@@ -73,13 +80,9 @@ export function registerIpcRoute<T, R>(route: IpcRoute<T, R>) {
       // Une approche simple : stocker l'utilisateur connecté dans le service d'authentification.
       // On l'implémentera via une validation de session si nécessaire.
       if (route.requirePermission) {
-        import('../../services/auth.service')
-          .then(({ authService }) => {
-            if (!authService.hasPermission(route.requirePermission!)) {
-              throw new Error('Accès refusé : permission manquante');
-            }
-          })
-          .catch(() => {});
+        if (!authService.hasPermission(route.requirePermission)) {
+          throw new Error('Accès refusé : permission manquante');
+        }
       }
 
       // 3. Exécution de la logique métier
@@ -87,8 +90,8 @@ export function registerIpcRoute<T, R>(route: IpcRoute<T, R>) {
 
       return { success: true, data: result } as IpcResponse<R>;
     } catch (error: any) {
-      // Logging d'erreur (à améliorer avec electron-log)
-      console.error(`[IPC Error] ${route.channel}:`, error);
+      // Logging d'erreur avec electron-log
+      logger.error(`[IPC Error] ${route.channel}:`, error);
 
       // Gestion des erreurs Zod
       if (error instanceof z.ZodError) {

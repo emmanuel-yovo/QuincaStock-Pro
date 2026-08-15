@@ -212,7 +212,7 @@ export function CustomerDetailPage() {
             <div className="grid grid-cols-4 items-center gap-4">
               <Label className="text-right">Méthode</Label>
               <div className="col-span-3">
-                <Select value={paymentMethod} onValueChange={setPaymentMethod}>
+                <Select value={paymentMethod} onValueChange={(val) => setPaymentMethod(val as string)}>
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>

@@ -20,7 +20,7 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      const response = await window.electron.invoke('auth:login', { email, password });
+      const response = await window.electron.auth.login({ email, password });
 
       if (response.success) {
         login(response.data);

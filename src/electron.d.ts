@@ -1,5 +1,20 @@
 export interface ElectronAPI {
   invoke(channel: string, ...args: any[]): Promise<any>;
+  auth: {
+    login: (email: string, passwordPlain?: string) => Promise<any>;
+    logout: () => Promise<void>;
+  };
+  catalog: {
+    listProducts: () => Promise<any[]>;
+    createProduct: (data: any) => Promise<any>;
+    listCategories: () => Promise<any[]>;
+    listSuppliers: () => Promise<any[]>;
+    products: { list: () => Promise<any[]> };
+    getProducts: () => Promise<any[]>;
+  };
+  users: {
+    list: () => Promise<{success: boolean, data: any[]}>;
+  };
   stock: {
     movements: (filters?: any) => Promise<any>;
     createEntry: (data: any) => Promise<any>;

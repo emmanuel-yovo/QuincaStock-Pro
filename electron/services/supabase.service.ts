@@ -10,6 +10,13 @@ export class SupabaseDataSource {
     this.client = createClient(supabaseUrl, supabaseKey);
   }
 
+  async setAuthToken(access_token: string, refresh_token: string = '') {
+    await this.client.auth.setSession({
+      access_token,
+      refresh_token,
+    });
+  }
+
   getClient() {
     return this.client;
   }

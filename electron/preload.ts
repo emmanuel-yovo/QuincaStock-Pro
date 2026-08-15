@@ -1,11 +1,9 @@
 import { contextBridge, ipcRenderer } from 'electron';
 
 contextBridge.exposeInMainWorld('electron', {
-  invoke: (channel: string, ...args: any[]) => ipcRenderer.invoke(channel, ...args),
 
   auth: {
-    login: (email: string, passwordPlain: string) =>
-      ipcRenderer.invoke('auth:login', email, passwordPlain),
+    login: (data: any) => ipcRenderer.invoke('auth:login', data),
     logout: () => ipcRenderer.invoke('auth:logout'),
     getCurrentUser: () => ipcRenderer.invoke('auth:getCurrentUser'),
   },
@@ -109,16 +107,16 @@ contextBridge.exposeInMainWorld('electron', {
   },
 
   catalog: {
-    listCategories: () => ipcRenderer.invoke('catalog:listCategories'),
-    createCategory: (name: string) => ipcRenderer.invoke('catalog:createCategory', name),
+    listCategories: () => ipcRenderer.invoke('catalog:categories:list'),
+    createCategory: (name: string) => ipcRenderer.invoke('catalog:categories:create', name),
 
-    listSuppliers: () => ipcRenderer.invoke('catalog:listSuppliers'),
-    createSupplier: (data: any) => ipcRenderer.invoke('catalog:createSupplier', data),
+    listSuppliers: () => ipcRenderer.invoke('catalog:suppliers:list'),
+    createSupplier: (data: any) => ipcRenderer.invoke('catalog:suppliers:create', data),
 
-    listProducts: () => ipcRenderer.invoke('catalog:listProducts'),
-    createProduct: (data: any) => ipcRenderer.invoke('catalog:createProduct', data),
-    updateProduct: (id: string, data: any) => ipcRenderer.invoke('catalog:updateProduct', id, data),
-    deleteProduct: (id: string) => ipcRenderer.invoke('catalog:deleteProduct', id),
+    listProducts: () => ipcRenderer.invoke('catalog:products:list'),
+    createProduct: (data: any) => ipcRenderer.invoke('catalog:products:create', data),
+    updateProduct: (id: string, data: any) => ipcRenderer.invoke('catalog:products:update', id, data),
+    deleteProduct: (id: string) => ipcRenderer.invoke('catalog:products:delete', id),
   },
 
   stock: {

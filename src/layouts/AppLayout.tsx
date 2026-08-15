@@ -9,7 +9,7 @@ export default function AppLayout() {
 
   const handleLogout = async () => {
     try {
-      await window.electron.invoke('auth:logout');
+      await window.electron.auth.logout();
       logout();
       navigate('/login');
     } catch (e) {

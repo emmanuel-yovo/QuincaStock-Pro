@@ -16,7 +16,7 @@ export default function UsersPage() {
 
   const fetchUsers = async () => {
     try {
-      const response = await window.electron.invoke('users:list');
+      const response = await window.electron.users.list();
       if (response.success) {
         setUsers(response.data);
       }

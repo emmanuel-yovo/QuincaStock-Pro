@@ -21,9 +21,9 @@ export default function CatalogPage() {
   const fetchData = async () => {
     try {
       const [pRes, cRes, sRes] = await Promise.all([
-        window.electron.invoke('catalog:products:list'),
-        window.electron.invoke('catalog:categories:list'),
-        window.electron.invoke('catalog:suppliers:list'),
+        window.electron.catalog.listProducts(),
+        window.electron.catalog.listCategories(),
+        window.electron.catalog.listSuppliers(),
       ]);
       if (pRes.success) setProducts(pRes.data);
       if (cRes.success) setCategories(cRes.data);

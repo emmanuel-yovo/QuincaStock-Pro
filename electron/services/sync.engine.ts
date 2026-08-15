@@ -130,11 +130,29 @@ export class SyncEngine {
                 .upsert(payload, { onConflict: 'id' });
               if (error) throw new Error(error.message);
             } else {
-              // Transactions shouldn't typically be updated or deleted, except soft-deletes or status updates.
-              const { error } = await client
-                .from(finalTableName)
-                .upsert(payload, { onConflict: 'id' });
-              if (error) throw new Error(error.message);
+              // Transactions shouldn't typically be updated or deleted.
+              // To respect Append-Only and avoid RLS errors, we explicitly throw an error and log it.
+              const errorMessage = `Modification interdite : Donnée Append-Only (${item.operation} sur ${item.entity} id=${item.entityId})`;
+              console.error(`[SECURITY] ${errorMessage}`);
+              
+              // On tente de récupérer le userId et companyId depuis le payload
+              const userId = payload.userId || (payload as any).cashierId || null;
+              const companyId = payload.companyId || null;
+              
+              if (userId) {
+                await prisma.auditLog.create({
+                  data: {
+                    userId: userId,
+                    companyId: companyId,
+                    action: 'SECURITY_VIOLATION_APPEND_ONLY',
+                    entity: item.entity,
+                    entityId: item.entityId,
+                    details: errorMessage,
+                  }
+                });
+              }
+              
+              throw new Error(errorMessage);
             }
           }
 
@@ -186,7 +204,7 @@ export class SyncEngine {
       const client = supabaseDataSource.getClient();
       const PAGE_SIZE = 1000;
 
-      const entitiesToPull = ['products', 'categories', 'suppliers', 'users']; // Example entities
+      const entitiesToPull = ['Role', 'Permission', 'RolePermission', 'Product', 'Category', 'Supplier', 'User']; // Synchronisation critique du RBAC et Master Data
 
       for (const table of entitiesToPull) {
         let hasMore = true;

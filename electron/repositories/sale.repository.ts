@@ -119,6 +119,10 @@ export const saleRepository = {
         const itemId = crypto.randomUUID();
         const itemOperationId = crypto.randomUUID();
 
+        // Fetch product again within tx to ensure we have latest stock for decrement
+        const product = await tx.product.findUnique({ where: { id: item.productId } });
+        if (!product) throw new Error(`Produit introuvable lors du mouvement: ${item.productId}`);
+
         const saleItem = await tx.saleItem.create({
           data: {
             id: itemId,
@@ -134,10 +138,6 @@ export const saleRepository = {
         });
 
         await enqueueSyncAction(tx as any, 'SaleItem', saleItem.id, 'INSERT', saleItem);
-
-        // Fetch product again within tx to ensure we have latest stock for decrement
-        const product = await tx.product.findUnique({ where: { id: item.productId } });
-        if (!product) throw new Error(`Produit introuvable lors du mouvement: ${item.productId}`);
 
         const previousStock = product.stockCurrent;
         const newStock = previousStock - item.quantity;
