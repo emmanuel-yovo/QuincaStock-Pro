@@ -1,0 +1,505 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String          @id @default(uuid())
+  name         String
+  email        String          @unique
+  passwordHash String
+  roleId       String
+  active       Boolean         @default(true)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  deletedAt    DateTime?
+  syncedAt     DateTime?
+  lastOnlineAuth DateTime?
+  
+  role         Role            @relation(fields: [roleId], references: [id])
+  stockMoves   StockMovement[]
+  sales        Sale[]
+  purchases    Purchase[]
+  expenses     Expense[]
+  auditLogs    AuditLog[]
+  supplierPayments SupplierPayment[]
+  cashMovements CashMovement[]
+  inventorySessions InventorySession[]
+  inventoryCounts   InventoryCount[]
+  cashSessions      CashSession[]
+}
+
+model Role {
+  id          String           @id @default(uuid())
+  name        String           @unique // e.g. ADMIN, CASHIER
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  deletedAt   DateTime?
+  syncedAt    DateTime?
+  
+  users       User[]
+  permissions RolePermission[]
+}
+
+model Permission {
+  id        String           @id @default(uuid())
+  name      String           @unique // e.g. sales:create
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  deletedAt DateTime?
+  syncedAt  DateTime?
+
+  roles     RolePermission[]
+}
+
+model RolePermission {
+  id           String     @id @default(uuid())
+  roleId       String
+  permissionId String
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  deletedAt    DateTime?
+  syncedAt     DateTime?
+
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
+}
+
+model Category {
+  id        String    @id @default(uuid())
+  name      String    @unique
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+  syncedAt  DateTime?
+
+  products  Product[]
+}
+
+model Product {
+  id            String          @id @default(uuid())
+  sku           String          @unique
+  barcode       String?         @unique
+  name          String
+  description   String?
+  pricePurchase Float
+  priceSale     Float
+  stockCurrent  Int             @default(0)
+  stockMin      Int             @default(5)
+  active        Boolean         @default(true)
+  categoryId    String
+  supplierId    String?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  deletedAt     DateTime?
+  syncedAt      DateTime?
+
+  category      Category        @relation(fields: [categoryId], references: [id])
+  supplier      Supplier?       @relation(fields: [supplierId], references: [id])
+  saleItems     SaleItem[]
+  purchaseItems PurchaseItem[]
+  stockMoves    StockMovement[]
+  inventoryCounts InventoryCount[]
+}
+
+model Supplier {
+  id          String     @id @default(uuid())
+  code        String?    @unique
+  name        String
+  companyName String?
+  phone       String?
+  email       String?
+  address     String?
+  city        String?
+  country     String?
+  taxNumber   String?
+  notes       String?
+  isActive    Boolean    @default(true)
+  operationId String     @unique @default(uuid())
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  deletedAt   DateTime?
+  syncedAt    DateTime?
+
+  products         Product[]
+  purchases        Purchase[]
+  supplierPayments SupplierPayment[]
+  expenses         Expense[]
+}
+
+model Customer {
+  id          String    @id @default(uuid())
+  publicId    String?   @unique
+  name        String
+  companyName String?
+  phone       String?
+  email       String?
+  address     String?
+  city        String?
+  country     String?
+  taxNumber   String?
+  notes       String?
+  creditLimit Float     @default(0)
+  isActive    Boolean   @default(true)
+  operationId String    @unique @default(uuid())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+  syncedAt    DateTime?
+
+  sales       Sale[]
+  payments    Payment[]
+}
+
+model Sale {
+  id            String     @id @default(uuid())
+  saleNumber    String     @unique
+  date          DateTime   @default(now())
+  userId        String
+  customerId    String?
+  subtotal      Float
+  discount      Float      @default(0)
+  tax           Float      @default(0)
+  total         Float
+  status        String     @default("COMPLETED")
+  paymentStatus String     @default("PAID") // PAID, PARTIAL, UNPAID
+  amountPaid    Float
+  paymentMethod String
+  operationId   String     @unique
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  deletedAt     DateTime?
+  syncedAt      DateTime?
+
+  user          User       @relation(fields: [userId], references: [id])
+  customer      Customer?  @relation(fields: [customerId], references: [id])
+  items         SaleItem[]
+  payments      Payment[]
+  receipt       Receipt?
+}
+
+model SaleItem {
+  id          String   @id @default(uuid())
+  saleId      String
+  productId   String
+  quantity    Int
+  unitPrice   Float
+  unitCost    Float    @default(0)
+  discount    Float    @default(0)
+  subTotal    Float
+  operationId String   @unique
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+  syncedAt    DateTime?
+
+  sale      Sale     @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id])
+}
+
+model Payment {
+  id          String    @id @default(uuid())
+  saleId      String?
+  customerId  String?
+  amount      Float
+  method      String
+  reference   String?
+  status      String    @default("COMPLETED")
+  receivedBy  String
+  operationId String    @unique @default(uuid())
+  date        DateTime  @default(now())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+  syncedAt    DateTime?
+
+  sale        Sale?     @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  customer    Customer? @relation(fields: [customerId], references: [id])
+}
+
+model Receipt {
+  id            String   @id @default(uuid())
+  saleId        String   @unique
+  receiptNumber String   @unique
+  pdfPath       String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  deletedAt     DateTime?
+  syncedAt      DateTime?
+
+  sale          Sale     @relation(fields: [saleId], references: [id], onDelete: Cascade)
+}
+
+model Purchase {
+  id            String         @id @default(uuid())
+  purchaseNumber String        @unique
+  date          DateTime       @default(now())
+  supplierId    String
+  userId        String
+  subtotal      Float          @default(0)
+  discount      Float          @default(0)
+  tax           Float          @default(0)
+  total         Float          @default(0)
+  status        String         @default("DRAFT")
+  paymentStatus String         @default("UNPAID")
+  notes         String?
+  operationId   String         @unique @default(uuid())
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  deletedAt     DateTime?
+  syncedAt      DateTime?
+
+  supplier      Supplier       @relation(fields: [supplierId], references: [id])
+  user          User           @relation(fields: [userId], references: [id])
+  items         PurchaseItem[]
+  payments      SupplierPayment[]
+}
+
+model PurchaseItem {
+  id               String   @id @default(uuid())
+  purchaseId       String
+  productId        String
+  quantityOrdered  Int
+  quantityReceived Int      @default(0)
+  unitCost         Float
+  discount         Float    @default(0)
+  subtotal         Float    @default(0)
+  operationId      String   @unique @default(uuid())
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  deletedAt        DateTime?
+  syncedAt         DateTime?
+
+  purchase   Purchase @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  product    Product  @relation(fields: [productId], references: [id])
+}
+
+model SupplierPayment {
+  id            String   @id @default(uuid())
+  supplierId    String
+  purchaseId    String?
+  amount        Float
+  paymentMethod String
+  reference     String?
+  status        String   @default("COMPLETED")
+  userId        String
+  operationId   String   @unique @default(uuid())
+  date          DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  deletedAt     DateTime?
+  syncedAt      DateTime?
+
+  supplier      Supplier @relation(fields: [supplierId], references: [id])
+  purchase      Purchase? @relation(fields: [purchaseId], references: [id])
+  user          User     @relation(fields: [userId], references: [id])
+}
+
+model StockMovement {
+  id             String    @id @default(uuid())
+  productId      String
+  type           String    // INITIAL, PURCHASE, SALE, ADJUSTMENT_IN, ADJUSTMENT_OUT, RETURN, DAMAGE, LOSS, TRANSFER_IN, TRANSFER_OUT
+  quantity       Int
+  previousStock  Int
+  newStock       Int
+  reason         String?
+  referenceType  String?   // ex: "SALE", "PURCHASE"
+  referenceId    String?   // ex: saleId
+  operationId    String    @unique // Clé d'idempotence pour Supabase (évite doublons sur retry)
+  userId         String
+  date           DateTime  @default(now())
+  metadata       String?   // JSON additionnel si besoin
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+  syncedAt       DateTime?
+
+  product        Product   @relation(fields: [productId], references: [id])
+  user           User      @relation(fields: [userId], references: [id])
+}
+
+model ExpenseCategory {
+  id          String    @id @default(uuid())
+  name        String    @unique
+  description String?
+  isActive    Boolean   @default(true)
+  operationId String    @unique @default(uuid())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+  syncedAt    DateTime?
+
+  expenses  Expense[]
+}
+
+model Expense {
+  id            String          @id @default(uuid())
+  expenseNumber String          @unique
+  categoryId    String
+  supplierId    String?
+  amount        Float
+  description   String?
+  paymentMethod String
+  reference     String?
+  date          DateTime        @default(now())
+  status        String          @default("PAID")
+  notes         String?
+  userId        String
+  operationId   String          @unique @default(uuid())
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  deletedAt     DateTime?
+  syncedAt      DateTime?
+
+  category    ExpenseCategory @relation(fields: [categoryId], references: [id])
+  user        User            @relation(fields: [userId], references: [id])
+  supplier    Supplier?       @relation(fields: [supplierId], references: [id])
+}
+
+model CashMovement {
+  id            String    @id @default(uuid())
+  type          String    // SALE, EXPENSE, REFUND, DEPOSIT, WITHDRAWAL, ADJUSTMENT
+  amount        Float
+  referenceType String?   // e.g. "SALE", "EXPENSE", "PURCHASE_PAYMENT"
+  referenceId   String?
+  userId        String
+  description   String?
+  operationId   String    @unique @default(uuid())
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+  syncedAt      DateTime?
+
+  user          User      @relation(fields: [userId], references: [id])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String
+  action    String
+  entity    String?
+  entityId  String?
+  details   String?
+  metadata  String?
+  ipAddress String?
+  timestamp DateTime @default(now())
+  operationId String @unique @default(uuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+  syncedAt  DateTime?
+
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model CompanySettings {
+  id            String    @id @default(uuid())
+  companyName   String
+  logo          String?
+  address       String?
+  city          String?
+  country       String?
+  phone         String?
+  email         String?
+  taxNumber     String?
+  currency      String    @default("FCFA")
+  receiptFooter String?
+  receiptHeader String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+  syncedAt      DateTime?
+}
+
+model Settings {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+  syncedAt  DateTime?
+}
+
+model InventorySession {
+  id          String   @id @default(uuid())
+  reference   String   @unique
+  status      String   @default("DRAFT") // DRAFT, COUNTING, COMPLETED, CANCELLED
+  startedAt   DateTime?
+  completedAt DateTime?
+  userId      String
+  notes       String?
+  operationId String   @unique @default(uuid())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+  syncedAt    DateTime?
+
+  user        User     @relation(fields: [userId], references: [id])
+  counts      InventoryCount[]
+}
+
+model InventoryCount {
+  id               String   @id @default(uuid())
+  sessionId        String
+  productId        String
+  expectedQuantity Int
+  countedQuantity  Int
+  difference       Int
+  reason           String?
+  userId           String
+  operationId      String   @unique @default(uuid())
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  deletedAt        DateTime?
+  syncedAt         DateTime?
+
+  session          InventorySession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  product          Product          @relation(fields: [productId], references: [id])
+  user             User             @relation(fields: [userId], references: [id])
+}
+
+model CashSession {
+  id             String    @id @default(uuid())
+  reference      String    @unique
+  userId         String
+  openedAt       DateTime  @default(now())
+  closedAt       DateTime?
+  openingBalance Float
+  expectedBalance Float?
+  actualBalance  Float?
+  difference     Float?
+  status         String    @default("OPEN") // OPEN, CLOSED, CANCELLED
+  notes          String?
+  operationId    String    @unique @default(uuid())
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+  syncedAt       DateTime?
+
+  user           User      @relation(fields: [userId], references: [id])
+}
+
+// ---------------------------------------------------------
+// SYNC ENGINE OUTBOX
+// ---------------------------------------------------------
+model SyncQueue {
+  id        String   @id @default(uuid())
+  entity    String   // e.g. "Product", "Sale"
+  entityId  String   // UUID of the modified entity
+  operation String   // "INSERT", "UPDATE", "DELETE"
+  payload   String   // JSON stringified payload
+  status    String   @default("PENDING") // "PENDING", "PROCESSING", "DONE", "ERROR"
+  error     String?  // Error message if status === "ERROR"
+  retryCount Int     @default(0)
+  lastAttemptAt DateTime?
+  nextRetryAt   DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
