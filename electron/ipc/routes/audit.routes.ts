@@ -8,7 +8,7 @@ export function registerAuditRoutes() {
       take: 100, // Limite à 100 pour l'UI pour l'instant
       include: {
         user: { select: { name: true } },
-      }
+      },
     });
   });
 }

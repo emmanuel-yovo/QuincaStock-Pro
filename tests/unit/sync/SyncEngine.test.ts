@@ -180,11 +180,11 @@ describe('SyncEngine', () => {
         updatedAt: new Date().toISOString(),
       };
       mockSupabaseClient.range
-        .mockResolvedValueOnce({ data: [mockRemoteProduct], error: null }) // products page 1
-        .mockResolvedValueOnce({ data: [], error: null }) // products page 2 (vide)
-        .mockResolvedValueOnce({ data: [], error: null }) // categories
-        .mockResolvedValueOnce({ data: [], error: null }) // suppliers
-        .mockResolvedValueOnce({ data: [], error: null }); // users
+        .mockResolvedValueOnce({ data: [], error: null }) // Role
+        .mockResolvedValueOnce({ data: [], error: null }) // Permission
+        .mockResolvedValueOnce({ data: [], error: null }) // RolePermission
+        .mockResolvedValueOnce({ data: [mockRemoteProduct], error: null }) // Product page 1
+        .mockResolvedValue({ data: [], error: null }); // fallback
 
       // On lance un callback transaction factice pour exécuter l'intérieur de prisma.$transaction
       mockPrisma.$transaction.mockImplementation(async (cb) => {

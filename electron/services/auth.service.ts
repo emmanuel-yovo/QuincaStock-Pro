@@ -5,7 +5,7 @@ import { prisma } from './prisma';
 import bcrypt from 'bcryptjs';
 import { safeStorage, app } from 'electron';
 import fs from 'node:fs';
-import path from 'node:path';
+import { pathService } from './path.service';
 
 function parseJwt(token: string) {
   try {
@@ -15,7 +15,7 @@ function parseJwt(token: string) {
       atob(base64)
         .split('')
         .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-        .join('')
+        .join(''),
     );
     return JSON.parse(jsonPayload);
   } catch (e) {
@@ -26,7 +26,7 @@ function parseJwt(token: string) {
 export class AuthService {
   private currentUser: any = null;
   private OFFLINE_AUTH_MAX_DAYS = 7;
-  private authFilePath = path.join(app.getPath('userData'), 'auth.json');
+  private authFilePath = pathService.getAuthFilePath();
 
   async login(email: string, passwordPlain: string) {
     const isOnline = connectivityService.isOnline;
@@ -48,9 +48,11 @@ export class AuthService {
         // Stockage sécurisé du JWT
         if (data.session?.access_token) {
           this.saveTokenSecurely(data.session.access_token);
-          await supabaseDataSource.setAuthToken(data.session.access_token, data.session.refresh_token || '');
+          await supabaseDataSource.setAuthToken(
+            data.session.access_token,
+            data.session.refresh_token || '',
+          );
         }
-
       } catch (err: any) {
         console.warn('Online login failed, falling back to local auth if possible', err);
       }
@@ -93,7 +95,7 @@ export class AuthService {
 
       if (diffDays > this.OFFLINE_AUTH_MAX_DAYS) {
         throw new Error(
-          `Connexion refusée : votre dernière connexion en ligne remonte à plus de ${this.OFFLINE_AUTH_MAX_DAYS} jours.`
+          `Connexion refusée : votre dernière connexion en ligne remonte à plus de ${this.OFFLINE_AUTH_MAX_DAYS} jours.`,
         );
       }
     } else {
@@ -104,7 +106,7 @@ export class AuthService {
     }
 
     const { passwordHash, ...userWithoutPassword } = userLocal;
-    const permissions = userLocal.role.permissions.map((p: any) => p.permission.name);
+    const permissions = (userLocal.role?.permissions || []).map((p: any) => p.permission?.name).filter(Boolean);
 
     // Si on a un JWT, on l'attache (ou au moins ses rôles si définis dans app_metadata)
     // Supabase JWT claims contient souvent { app_metadata: { role: ... } } ou autre
@@ -114,7 +116,7 @@ export class AuthService {
     const loggedUser = {
       ...userWithoutPassword,
       permissions,
-      token_exp: jwtDecoded ? jwtDecoded.exp : null
+      token_exp: jwtDecoded ? jwtDecoded.exp : null,
     };
 
     this.currentUser = loggedUser;
@@ -138,7 +140,7 @@ export class AuthService {
       const encrypted = safeStorage.encryptString(token);
       fs.writeFileSync(this.authFilePath, encrypted);
     } else {
-      console.warn("safeStorage non disponible, le token ne sera pas stocké");
+      console.warn('safeStorage non disponible, le token ne sera pas stocké');
     }
   }
 
@@ -150,7 +152,7 @@ export class AuthService {
       const encrypted = fs.readFileSync(this.authFilePath);
       return safeStorage.decryptString(encrypted);
     } catch (e) {
-      console.error("Erreur de décryptage du token", e);
+      console.error('Erreur de décryptage du token', e);
       return null;
     }
   }

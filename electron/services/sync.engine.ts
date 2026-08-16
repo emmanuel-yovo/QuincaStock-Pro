@@ -134,11 +134,11 @@ export class SyncEngine {
               // To respect Append-Only and avoid RLS errors, we explicitly throw an error and log it.
               const errorMessage = `Modification interdite : Donnée Append-Only (${item.operation} sur ${item.entity} id=${item.entityId})`;
               console.error(`[SECURITY] ${errorMessage}`);
-              
+
               // On tente de récupérer le userId et companyId depuis le payload
               const userId = payload.userId || (payload as any).cashierId || null;
               const companyId = payload.companyId || null;
-              
+
               if (userId) {
                 await prisma.auditLog.create({
                   data: {
@@ -148,10 +148,10 @@ export class SyncEngine {
                     entity: item.entity,
                     entityId: item.entityId,
                     details: errorMessage,
-                  }
+                  },
                 });
               }
-              
+
               throw new Error(errorMessage);
             }
           }
@@ -204,22 +204,31 @@ export class SyncEngine {
       const client = supabaseDataSource.getClient();
       const PAGE_SIZE = 1000;
 
-      const entitiesToPull = ['Role', 'Permission', 'RolePermission', 'Product', 'Category', 'Supplier', 'User']; // Synchronisation critique du RBAC et Master Data
+      const entitiesToPull = [
+        'Role',
+        'Permission',
+        'RolePermission',
+        'Product',
+        'Category',
+        'Supplier',
+        'User',
+      ]; // Synchronisation critique du RBAC et Master Data
 
       for (const table of entitiesToPull) {
         let hasMore = true;
         let offset = 0;
 
         while (hasMore) {
+          const supabaseTable = table === 'Category' ? 'categories' : table.toLowerCase() + 's';
           const { data, error } = await client
-            .from(table)
+            .from(supabaseTable)
             .select('*')
             .gt('updatedAt', lastPull)
             .order('updatedAt', { ascending: true })
             .range(offset, offset + PAGE_SIZE - 1);
 
           if (error) {
-            console.error(`Erreur Pull pagination ${table}`, error);
+            console.error(`Erreur Pull pagination ${supabaseTable}`, error);
             hasMore = false;
             break;
           }
@@ -232,13 +241,7 @@ export class SyncEngine {
           // LWW Merge Local Data
           await prisma.$transaction(async (tx: any) => {
             for (const remoteRow of data) {
-              // Dynamically map tables to Prisma models. This is naive for demo purposes.
-              const modelName =
-                table === 'categories'
-                  ? 'category'
-                  : table.endsWith('s')
-                    ? table.slice(0, -1)
-                    : table;
+              const modelName = table.charAt(0).toLowerCase() + table.slice(1);
 
               const localRow = await tx[modelName].findUnique({ where: { id: remoteRow.id } });
 

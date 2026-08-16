@@ -49,21 +49,21 @@ export function registerCustomerRoutes() {
     channel: 'customer:create',
     schema: createCustomerSchema,
     handler: (data) => customerService.create(data),
-    requirePermission: 'customer:write'
+    requirePermission: 'customer:write',
   });
 
   registerIpcRoute({
     channel: 'customer:update',
     schema: updateCustomerSchema,
     handler: ({ id, data }) => customerService.update(id, data),
-    requirePermission: 'customer:write'
+    requirePermission: 'customer:write',
   });
 
   registerIpcRoute({
     channel: 'customer:disable',
     schema: z.string().uuid(),
     handler: (id) => customerService.disable(id),
-    requirePermission: 'customer:disable'
+    requirePermission: 'customer:disable',
   });
 
   registerIpcRoute({
@@ -87,7 +87,7 @@ export function registerCustomerRoutes() {
       if (!user) throw new Error('Non authentifié');
       return customerPaymentRepository.createPayment({ ...data, userId: user.id });
     },
-    requirePermission: 'customer-payment:create'
+    requirePermission: 'customer-payment:create',
   });
 
   registerIpcRoute({
@@ -112,7 +112,7 @@ export function registerCustomerRoutes() {
             customer,
             balance: balanceInfo.balance,
             totalSales: balanceInfo.totalSales,
-            totalPayments: balanceInfo.totalPayments
+            totalPayments: balanceInfo.totalPayments,
           });
           totalReceivables += balanceInfo.balance;
         }
@@ -124,9 +124,9 @@ export function registerCustomerRoutes() {
       return {
         totalReceivables,
         topDebtors: receivables.slice(0, 10),
-        allReceivables: receivables
+        allReceivables: receivables,
       };
     },
-    requirePermission: 'receivables:read'
+    requirePermission: 'receivables:read',
   });
 }

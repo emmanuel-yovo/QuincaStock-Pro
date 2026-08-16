@@ -5,8 +5,8 @@ import { prisma } from '../../../electron/services/prisma';
 // Mock auth service
 vi.mock('../../../electron/services/auth.service', () => ({
   authService: {
-    getCurrentUser: vi.fn(() => ({ id: 'user-1' }))
-  }
+    getCurrentUser: vi.fn(() => ({ id: 'user-1' })),
+  },
 }));
 
 describe('Cash Session', () => {
@@ -18,8 +18,18 @@ describe('Cash Session', () => {
 
     const userExists = await prisma.user.findUnique({ where: { id: userId } });
     if (!userExists) {
-       const role = await prisma.role.findFirst() || await prisma.role.create({ data: { name: 'ADMIN', permissions: '*' } });
-       await prisma.user.create({ data: { id: userId, email: 'cash@test.com', passwordHash: 'hash', name: 'Tester', roleId: role.id }});
+      const role =
+        (await prisma.role.findFirst()) ||
+        (await prisma.role.create({ data: { name: 'ADMIN', permissions: '*' } }));
+      await prisma.user.create({
+        data: {
+          id: userId,
+          email: 'cash@test.com',
+          passwordHash: 'hash',
+          name: 'Tester',
+          roleId: role.id,
+        },
+      });
     }
   });
 
@@ -35,7 +45,7 @@ describe('Cash Session', () => {
         userId,
         amount: 150000,
         type: 'SALE',
-      }
+      },
     });
 
     // Dépenses cash (- 20000)
@@ -44,7 +54,7 @@ describe('Cash Session', () => {
         userId,
         amount: -20000,
         type: 'EXPENSE',
-      }
+      },
     });
 
     // Expected = 50 000 + 150 000 - 20 000 = 180 000

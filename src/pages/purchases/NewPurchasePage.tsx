@@ -5,16 +5,23 @@ import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/ca
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
-import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '../../components/ui/table';
+import {
+  Table,
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
+} from '../../components/ui/table';
 
 export function NewPurchasePage() {
   const navigate = useNavigate();
   const [suppliers, setSuppliers] = useState<any[]>([]);
   const [products, setProducts] = useState<any[]>([]);
-  
+
   const [selectedSupplier, setSelectedSupplier] = useState('');
   const [items, setItems] = useState<any[]>([]);
-  
+
   // Selection
   const [selectedProduct, setSelectedProduct] = useState('');
   const [quantity, setQuantity] = useState(1);
@@ -37,7 +44,7 @@ export function NewPurchasePage() {
 
   const handleProductSelect = (id: string) => {
     setSelectedProduct(id);
-    const product = products.find(p => p.id === id);
+    const product = products.find((p) => p.id === id);
     if (product) {
       setUnitCost(product.pricePurchase || 0);
     }
@@ -45,16 +52,19 @@ export function NewPurchasePage() {
 
   const handleAddItem = () => {
     if (!selectedProduct || quantity <= 0 || unitCost < 0) return;
-    const product = products.find(p => p.id === selectedProduct);
+    const product = products.find((p) => p.id === selectedProduct);
     if (!product) return;
 
-    setItems([...items, {
-      productId: product.id,
-      productName: product.name,
-      quantityOrdered: quantity,
-      unitCost: unitCost,
-      discount: 0
-    }]);
+    setItems([
+      ...items,
+      {
+        productId: product.id,
+        productName: product.name,
+        quantityOrdered: quantity,
+        unitCost: unitCost,
+        discount: 0,
+      },
+    ]);
 
     setSelectedProduct('');
     setQuantity(1);
@@ -67,7 +77,10 @@ export function NewPurchasePage() {
     setItems(newItems);
   };
 
-  const subtotal = useMemo(() => items.reduce((acc, item) => acc + (item.quantityOrdered * item.unitCost), 0), [items]);
+  const subtotal = useMemo(
+    () => items.reduce((acc, item) => acc + item.quantityOrdered * item.unitCost, 0),
+    [items],
+  );
   const total = subtotal; // add tax/discount logic if needed
 
   const handleSave = async () => {
@@ -75,17 +88,17 @@ export function NewPurchasePage() {
     try {
       await window.electron.purchase.create({
         supplierId: selectedSupplier,
-        items: items.map(i => ({
+        items: items.map((i) => ({
           productId: i.productId,
           quantityOrdered: i.quantityOrdered,
           unitCost: i.unitCost,
-          discount: 0
+          discount: 0,
         })),
         subtotal,
         discount: 0,
         tax: 0,
         total,
-        notes: ''
+        notes: '',
       });
       navigate('/purchases');
     } catch (e: any) {
@@ -112,13 +125,17 @@ export function NewPurchasePage() {
               <div className="grid grid-cols-1 gap-4">
                 <div className="space-y-2">
                   <Label>Fournisseur</Label>
-                  <select 
+                  <select
                     className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background"
                     value={selectedSupplier}
                     onChange={(e) => setSelectedSupplier(e.target.value)}
                   >
                     <option value="">Sélectionner un fournisseur...</option>
-                    {suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                    {suppliers.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>
@@ -133,22 +150,36 @@ export function NewPurchasePage() {
               <div className="flex gap-2 items-end">
                 <div className="flex-1 space-y-2">
                   <Label>Produit</Label>
-                  <select 
+                  <select
                     className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background"
                     value={selectedProduct}
                     onChange={(e) => handleProductSelect(e.target.value)}
                   >
                     <option value="">Sélectionner...</option>
-                    {products.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                    {products.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
                   </select>
                 </div>
                 <div className="w-24 space-y-2">
                   <Label>Quantité</Label>
-                  <Input type="number" min="1" value={quantity} onChange={e => setQuantity(Number(e.target.value))} />
+                  <Input
+                    type="number"
+                    min="1"
+                    value={quantity}
+                    onChange={(e) => setQuantity(Number(e.target.value))}
+                  />
                 </div>
                 <div className="w-32 space-y-2">
                   <Label>Coût unit.</Label>
-                  <Input type="number" min="0" value={unitCost} onChange={e => setUnitCost(Number(e.target.value))} />
+                  <Input
+                    type="number"
+                    min="0"
+                    value={unitCost}
+                    onChange={(e) => setUnitCost(Number(e.target.value))}
+                  />
                 </div>
                 <Button onClick={handleAddItem} disabled={!selectedProduct || quantity <= 0}>
                   <Plus className="h-4 w-4" />
@@ -170,8 +201,12 @@ export function NewPurchasePage() {
                     <TableRow key={idx}>
                       <TableCell>{item.productName}</TableCell>
                       <TableCell className="text-right">{item.quantityOrdered}</TableCell>
-                      <TableCell className="text-right">{item.unitCost.toLocaleString()} FCFA</TableCell>
-                      <TableCell className="text-right">{(item.quantityOrdered * item.unitCost).toLocaleString()} FCFA</TableCell>
+                      <TableCell className="text-right">
+                        {item.unitCost.toLocaleString()} FCFA
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {(item.quantityOrdered * item.unitCost).toLocaleString()} FCFA
+                      </TableCell>
                       <TableCell className="text-center">
                         <Button variant="ghost" size="sm" onClick={() => handleRemoveItem(idx)}>
                           <Trash2 className="h-4 w-4 text-destructive" />
@@ -202,7 +237,11 @@ export function NewPurchasePage() {
                 <span>Total</span>
                 <span>{total.toLocaleString()} FCFA</span>
               </div>
-              <Button className="w-full gap-2" onClick={handleSave} disabled={!selectedSupplier || items.length === 0}>
+              <Button
+                className="w-full gap-2"
+                onClick={handleSave}
+                disabled={!selectedSupplier || items.length === 0}
+              >
                 <Save className="h-4 w-4" />
                 Valider la commande
               </Button>

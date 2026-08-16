@@ -4,6 +4,7 @@ import { printerService } from './printer.service';
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
+import { pathService } from './path.service';
 import { app } from 'electron';
 
 export const receiptService = {
@@ -101,10 +102,13 @@ export const receiptService = {
   },
 
   async generatePDF(saleId: string) {
+    const sale = await prisma.sale.findUnique({ where: { id: saleId } });
+    if (!sale) throw new Error('Vente introuvable');
+    
     const html = await this.generateReceiptHTML(saleId);
 
-    const downloadsPath = app.getPath('downloads');
-    const fileName = `recu_${saleId}_${Date.now()}.pdf`;
+    const downloadsPath = pathService.getDownloadsPath();
+    const fileName = `ticket_caisse_${sale.saleNumber}.pdf`;
     const filePath = path.join(downloadsPath, fileName);
 
     return printerService.generatePDF({ htmlContent: html, pageSize: 'A4' }, filePath);

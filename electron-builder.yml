@@ -1,49 +1,54 @@
-appId: "com.emman.quincastockpro"
-productName: "QuincaStock Pro"
-copyright: "Copyright © 2026 QuincaStock"
+appId: 'com.emman.quincastockpro'
+productName: 'QuincaStock Pro'
+copyright: 'Copyright © 2026 QuincaStock'
 directories:
-  output: "release"
-  buildResources: "build"
+  output: 'C:/Users/emman/QuincaStockRelease'
+  buildResources: 'build'
 files:
-  - "dist/**/*"
-  - "dist-electron/**/*"
-  - "package.json"
-  - "prisma/**/*"
-  - "!prisma/dev.db*"
-  - "!prisma/dev-backup*"
-  - "!prisma/*.db"
-  - "!prisma/*.db-journal"
-  - "!tests"
-  - "!logs"
-  - "!coverage"
-  - "!src"
-  - "!backups"
-  - "!.env*"
+  - 'dist/**/*'
+  - 'dist-electron/**/*'
+  - 'package.json'
+  - 'prisma/**/*'
+  - '!prisma/dev.db*'
+  - '!prisma/dev-backup*'
+  - '!prisma/*.db-journal'
+  - '!tests'
+  - '!logs'
+  - '!coverage'
+  - '!src'
+  - '!backups'
+  - '!.env*'
+  - from: 'node_modules/.prisma'
+    to: 'node_modules/.prisma'
+    filter:
+      - '**/*'
 extraResources:
-  - from: "prisma/schema.prisma"
-    to: "prisma/schema.prisma"
-  - from: "node_modules/@prisma/engines"
-    to: "prisma/engines"
+  - from: 'prisma/schema.prisma'
+    to: 'prisma/schema.prisma'
+  - from: 'node_modules/@prisma/engines'
+    to: 'prisma/engines'
+  - from: 'prisma/template.db'
+    to: 'prisma/template.db'
 publish:
-  provider: "github"
-  owner: "emmanuel-yovo"
-  repo: "QuincaStock-Pro"
+  provider: 'github'
+  owner: 'emmanuel-yovo'
+  repo: 'QuincaStock-Pro'
 win:
   target:
-    - target: "nsis"
+    - target: 'nsis'
       arch:
-        - "x64"
-  icon: "build/icon.ico"
+        - 'x64'
+  icon: 'build/icon.ico'
 nsis:
   oneClick: false
   perMachine: true
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: "QuincaStock Pro"
+  shortcutName: 'QuincaStock Pro'
 mac:
-  target: "dmg"
-  icon: "build/icon.icns"
+  target: 'dmg'
+  icon: 'build/icon.icns'
 linux:
-  target: "AppImage"
-  icon: "build/icon.png"
+  target: 'AppImage'
+  icon: 'build/icon.png'

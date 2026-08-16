@@ -1,13 +1,15 @@
 import log from 'electron-log';
 import { app } from 'electron';
 import path from 'node:path';
+import { pathService } from './path.service';
 
 // Regex pour masquer
 const JWT_REGEX = /eyJ[a-zA-Z0-9_-]+\.eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+/g;
 const PASSWORD_REGEX = /"password"\s*:\s*"[^"]+"/gi;
 
 if (app) {
-  log.transports.file.resolvePathFn = () => path.join(app.getPath('userData'), 'logs', 'quincastock.log');
+  log.transports.file.resolvePathFn = () =>
+    path.join(pathService.getLogsPath(), 'quincastock.log');
 }
 
 // Limite de 50MB, max 14 fichiers (par défaut electron-log garde les vieux fichiers via archive)

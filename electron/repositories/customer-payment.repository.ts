@@ -26,8 +26,8 @@ export class CustomerPaymentRepository {
           method: data.paymentMethod,
           reference: data.reference,
           receivedBy: data.userId,
-          operationId
-        }
+          operationId,
+        },
       });
 
       await enqueueSyncAction(tx as any, 'Payment', payment.id, 'INSERT', payment);
@@ -36,7 +36,7 @@ export class CustomerPaymentRepository {
       if (data.saleId) {
         const sale = await tx.sale.findUnique({
           where: { id: data.saleId },
-          include: { payments: true }
+          include: { payments: true },
         });
 
         if (sale) {
@@ -52,10 +52,10 @@ export class CustomerPaymentRepository {
             where: { id: data.saleId },
             data: {
               paymentStatus,
-              operationId: uuidv4()
-            }
+              operationId: uuidv4(),
+            },
           });
-          
+
           await enqueueSyncAction(tx as any, 'Sale', updatedSale.id, 'UPDATE', updatedSale);
         }
       }
@@ -72,8 +72,8 @@ export class CustomerPaymentRepository {
             referenceId: payment.id,
             userId: data.userId,
             description: `Paiement Client ${data.reference || ''}`,
-            operationId: uuidv4()
-          }
+            operationId: uuidv4(),
+          },
         });
         await enqueueSyncAction(tx as any, 'CashMovement', cashMovement.id, 'INSERT', cashMovement);
       }
@@ -90,8 +90,8 @@ export class CustomerPaymentRepository {
       include: {
         customer: true,
         sale: { select: { saleNumber: true, total: true } },
-        user: { select: { name: true } }
-      }
+        user: { select: { name: true } },
+      },
     });
   }
 }

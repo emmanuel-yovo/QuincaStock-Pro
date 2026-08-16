@@ -1,7 +1,11 @@
 node_modules/
 dist/
+dist-electron/
+release/
 out/
 build/
+backups/
+doc/
 
 .env
 .env.*

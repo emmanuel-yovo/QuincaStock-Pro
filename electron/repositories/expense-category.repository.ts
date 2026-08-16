@@ -1,11 +1,15 @@
-import { Prisma } from '@prisma/client';
-import { prisma } from '../services/prisma';
+import { prisma, Prisma } from '../services/prisma';
 
 export class ExpenseCategoryRepository {
-  async create(data: Omit<Prisma.ExpenseCategoryUncheckedCreateInput, 'id' | 'operationId' | 'createdAt' | 'updatedAt'>) {
+  async create(
+    data: Omit<
+      Prisma.ExpenseCategoryUncheckedCreateInput,
+      'id' | 'operationId' | 'createdAt' | 'updatedAt'
+    >,
+  ) {
     return prisma.$transaction(async (tx) => {
       const category = await tx.expenseCategory.create({
-        data
+        data,
       });
 
       await tx.syncQueue.create({
@@ -13,8 +17,8 @@ export class ExpenseCategoryRepository {
           entity: 'ExpenseCategory',
           entityId: category.id,
           operation: 'INSERT',
-          payload: JSON.stringify(category)
-        }
+          payload: JSON.stringify(category),
+        },
       });
 
       return category;
@@ -25,7 +29,7 @@ export class ExpenseCategoryRepository {
     return prisma.$transaction(async (tx) => {
       const category = await tx.expenseCategory.update({
         where: { id },
-        data
+        data,
       });
 
       await tx.syncQueue.create({
@@ -33,8 +37,8 @@ export class ExpenseCategoryRepository {
           entity: 'ExpenseCategory',
           entityId: category.id,
           operation: 'UPDATE',
-          payload: JSON.stringify(category)
-        }
+          payload: JSON.stringify(category),
+        },
       });
 
       return category;
@@ -44,13 +48,13 @@ export class ExpenseCategoryRepository {
   async list() {
     return prisma.expenseCategory.findMany({
       where: { deletedAt: null },
-      orderBy: { name: 'asc' }
+      orderBy: { name: 'asc' },
     });
   }
 
   async getById(id: string) {
     return prisma.expenseCategory.findUnique({
-      where: { id }
+      where: { id },
     });
   }
 }

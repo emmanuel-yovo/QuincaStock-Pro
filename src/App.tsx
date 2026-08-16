@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import AppLayout from './layouts/AppLayout';
 import LoginPage from './pages/LoginPage';
 import UsersPage from './pages/UsersPage';
@@ -45,7 +45,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
 function App() {
   return (
-    <BrowserRouter>
+    <HashRouter>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route
@@ -70,7 +70,7 @@ function App() {
             <Route path="history" element={<SalesHistoryPage />} />
             <Route path="receipt/:saleId" element={<ReceiptPreviewPage />} />
           </Route>
-          
+
           <Route path="suppliers">
             <Route index element={<SuppliersPage />} />
             <Route path=":id" element={<SupplierDetailPage />} />
@@ -101,7 +101,7 @@ function App() {
           <Route path="settings/audit" element={<AuditLogPage />} />
         </Route>
       </Routes>
-    </BrowserRouter>
+    </HashRouter>
   );
 }
 

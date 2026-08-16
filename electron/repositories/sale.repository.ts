@@ -50,7 +50,7 @@ export const saleRepository = {
       const debtAmount = input.total - input.amountPaid;
       if (debtAmount > 0) {
         paymentStatus = input.amountPaid > 0 ? 'PARTIAL' : 'UNPAID';
-        
+
         if (!input.customerId) {
           throw new Error('Un client doit être sélectionné pour une vente à crédit.');
         }
@@ -61,34 +61,36 @@ export const saleRepository = {
         // Calculer la balance actuelle du client.
         const prevSales = await tx.sale.aggregate({
           where: { customerId: input.customerId, status: 'COMPLETED' },
-          _sum: { total: true }
+          _sum: { total: true },
         });
         const prevPayments = await tx.payment.aggregate({
-          where: { 
+          where: {
             status: 'COMPLETED',
-            OR: [ { customerId: input.customerId }, { sale: { customerId: input.customerId } } ]
+            OR: [{ customerId: input.customerId }, { sale: { customerId: input.customerId } }],
           },
-          _sum: { amount: true }
+          _sum: { amount: true },
         });
-        
+
         const currentBalance = (prevSales._sum.total || 0) - (prevPayments._sum.amount || 0);
         const newBalance = currentBalance + debtAmount;
 
         // Si le client a une limite de crédit et que le nouveau solde la dépasse
         if (customer.creditLimit > 0 && newBalance > customer.creditLimit) {
           if (!input.overrideCredit) {
-             throw new Error(`Limite de crédit dépassée (Nouveau solde: ${newBalance}, Limite: ${customer.creditLimit})`);
+            throw new Error(
+              `Limite de crédit dépassée (Nouveau solde: ${newBalance}, Limite: ${customer.creditLimit})`,
+            );
           } else {
-             const auditLog = await tx.auditLog.create({
-               data: {
-                 userId: input.userId,
-                 action: 'CREDIT_LIMIT_OVERRIDE',
-                 entity: 'Sale',
-                 entityId: saleId,
-                 details: `Vente ${input.saleNumber}: Dépassement autorisé (Nouveau solde: ${newBalance}, Limite: ${customer.creditLimit})`
-               }
-             });
-             await enqueueSyncAction(tx as any, 'AuditLog', auditLog.id, 'INSERT', auditLog);
+            const auditLog = await tx.auditLog.create({
+              data: {
+                userId: input.userId,
+                action: 'CREDIT_LIMIT_OVERRIDE',
+                entity: 'Sale',
+                entityId: saleId,
+                details: `Vente ${input.saleNumber}: Dépassement autorisé (Nouveau solde: ${newBalance}, Limite: ${customer.creditLimit})`,
+              },
+            });
+            await enqueueSyncAction(tx as any, 'AuditLog', auditLog.id, 'INSERT', auditLog);
           }
         }
       }
@@ -203,24 +205,24 @@ export const saleRepository = {
             referenceId: payment.id,
             userId: input.userId,
             description: `Paiement Vente ${input.saleNumber}`,
-            operationId: cashMoveOpId
-          }
+            operationId: cashMoveOpId,
+          },
         });
         await enqueueSyncAction(tx as any, 'CashMovement', cashMovement.id, 'INSERT', cashMovement);
       }
 
-        const audit = await tx.auditLog.create({
-          data: {
-            userId: input.userId,
-            action: 'SALE_CREATE',
-            entity: 'Sale',
-            entityId: sale.id,
-            details: `Vente ${sale.saleNumber} créée (${sale.total} F)`
-          }
-        });
-        await enqueueSyncAction(tx as any, 'AuditLog', audit.id, 'INSERT', audit);
+      const audit = await tx.auditLog.create({
+        data: {
+          userId: input.userId,
+          action: 'SALE_CREATE',
+          entity: 'Sale',
+          entityId: sale.id,
+          details: `Vente ${sale.saleNumber} créée (${sale.total} F)`,
+        },
+      });
+      await enqueueSyncAction(tx as any, 'AuditLog', audit.id, 'INSERT', audit);
 
-        return sale;
+      return sale;
     });
   },
 

@@ -14,12 +14,12 @@ export class ExpenseCategoryService {
 
   async create(data: { name: string; description?: string }) {
     if (!data.name) throw new Error('Le nom est requis');
-    
+
     const category = await expenseCategoryRepository.create({
       name: data.name,
-      description: data.description || null
+      description: data.description || null,
     });
-    
+
     syncEngine.sync();
     return category;
   }

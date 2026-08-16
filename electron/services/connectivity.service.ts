@@ -1,7 +1,7 @@
 import { EventEmitter } from 'events';
 
 export class ConnectivityService extends EventEmitter {
-  private _isOnline: boolean = false;
+  private _isOnline: boolean = true;
   private intervalId: NodeJS.Timeout | null = null;
 
   constructor() {
@@ -13,29 +13,28 @@ export class ConnectivityService extends EventEmitter {
     return this._isOnline;
   }
 
-  private startChecking() {
-    // Basic connectivity check simulation
-    // In a real Electron app, we could use net.isOnline or similar native checks,
-    // or ping a known reliable server like 8.8.8.8 or our Supabase instance URL.
-    this.intervalId = setInterval(async () => {
-      try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 3000);
-        // Using a reliable public endpoint for testing connectivity
-        await fetch('https://1.1.1.1', { mode: 'no-cors', signal: controller.signal });
-        clearTimeout(timeoutId);
+  private async checkOnlineStatus() {
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 3000);
+      await fetch('https://1.1.1.1', { mode: 'no-cors', signal: controller.signal });
+      clearTimeout(timeoutId);
 
-        if (!this._isOnline) {
-          this._isOnline = true;
-          this.emit('online');
-        }
-      } catch (error) {
-        if (this._isOnline) {
-          this._isOnline = false;
-          this.emit('offline');
-        }
+      if (!this._isOnline) {
+        this._isOnline = true;
+        this.emit('online');
       }
-    }, 5000);
+    } catch (error) {
+      if (this._isOnline) {
+        this._isOnline = false;
+        this.emit('offline');
+      }
+    }
+  }
+
+  private startChecking() {
+    this.checkOnlineStatus();
+    this.intervalId = setInterval(() => this.checkOnlineStatus(), 5000);
   }
 
   stopChecking() {

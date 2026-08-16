@@ -6,8 +6,8 @@ import { prisma } from '../../../electron/services/prisma';
 // Mock auth service
 vi.mock('../../../electron/services/auth.service', () => ({
   authService: {
-    getCurrentUser: vi.fn(() => ({ id: 'user-1' }))
-  }
+    getCurrentUser: vi.fn(() => ({ id: 'user-1' })),
+  },
 }));
 
 describe('Inventory & Concurrency', () => {
@@ -25,14 +25,31 @@ describe('Inventory & Concurrency', () => {
 
     const cat = await prisma.category.create({ data: { name: 'Cat Test' } });
     const prod = await prisma.product.create({
-      data: { name: 'Produit 1', categoryId: cat.id, pricePurchase: 10, priceSale: 20, stockCurrent: 100 }
+      data: {
+        name: 'Produit 1',
+        sku: 'TEST-SKU-INV',
+        categoryId: cat.id,
+        pricePurchase: 10,
+        priceSale: 20,
+        stockCurrent: 100,
+      },
     });
     productId = prod.id;
 
     const userExists = await prisma.user.findUnique({ where: { id: userId } });
     if (!userExists) {
-       const role = await prisma.role.findFirst() || await prisma.role.create({ data: { name: 'ADMIN', permissions: '*' } });
-       await prisma.user.create({ data: { id: userId, email: 'inv@test.com', passwordHash: 'hash', name: 'Tester', roleId: role.id }});
+      const role =
+        (await prisma.role.findFirst()) ||
+        (await prisma.role.create({ data: { name: 'ADMIN' } }));
+      await prisma.user.create({
+        data: {
+          id: userId,
+          email: 'inv@test.com',
+          passwordHash: 'hash',
+          name: 'Tester',
+          roleId: role.id,
+        },
+      });
     }
   });
 
@@ -43,7 +60,7 @@ describe('Inventory & Concurrency', () => {
       productId,
       countedQuantity: 97,
       userId,
-      reason: 'Perte'
+      reason: 'Perte',
     });
 
     await inventoryRepository.validateSession(session.id, userId);
@@ -64,7 +81,7 @@ describe('Inventory & Concurrency', () => {
       productId,
       countedQuantity: 103,
       userId,
-      reason: 'Retrouvé'
+      reason: 'Retrouvé',
     });
 
     await inventoryRepository.validateSession(session.id, userId);
@@ -80,14 +97,14 @@ describe('Inventory & Concurrency', () => {
 
   it('Scénario C: Vente pendant inventaire -> Conflit', async () => {
     const session = await inventoryRepository.createSession({ userId });
-    
+
     // On compte 90 alors que le stock est à 100
     await inventoryRepository.addCount({
       sessionId: session.id,
       productId,
       countedQuantity: 90,
       userId,
-      reason: 'Test'
+      reason: 'Test',
     });
 
     // Une vente de 10 se produit pendant que l'inventaire est ouvert
@@ -100,14 +117,13 @@ describe('Inventory & Concurrency', () => {
       total: 200,
       amountPaid: 200,
       paymentMethod: 'CASH',
-      items: [
-        { productId, quantity: 10, unitPrice: 20, discount: 0, subTotal: 200 }
-      ]
+      items: [{ productId, quantity: 10, unitPrice: 20, discount: 0, subTotal: 200 }],
     });
 
     // La validation devrait échouer car le expectedQuantity (100) != stock réel (90)
-    await expect(inventoryRepository.validateSession(session.id, userId))
-      .rejects.toThrow(/Conflit détecté/);
+    await expect(inventoryRepository.validateSession(session.id, userId)).rejects.toThrow(
+      /Conflit détecté/,
+    );
 
     // En forçant, le comptage 90 devient "0" d'écart si le stock est tombé à 90
     await inventoryRepository.validateSession(session.id, userId, true);

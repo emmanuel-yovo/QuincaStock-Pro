@@ -46,7 +46,7 @@ export function POSPage() {
 
   const loadProducts = async () => {
     try {
-      const data = await (window as any).electron.catalog.products();
+      const data = await (window as any).electron.catalog.listProducts();
       setProducts(data.filter((p: any) => p.active));
     } catch (e: any) {
       console.error(e);
@@ -72,7 +72,7 @@ export function POSPage() {
       }
 
       if (amount < total && selectedCustomerId === 'anonymous') {
-        alert('Le paiement partiel ou à crédit nécessite la sélection d\'un client.');
+        alert("Le paiement partiel ou à crédit nécessite la sélection d'un client.");
         setLoading(false);
         return;
       }
@@ -98,7 +98,9 @@ export function POSPage() {
       } catch (err: any) {
         // If it's a credit limit error, ask for override
         if (err.message && err.message.includes('Limite de crédit dépassée')) {
-          const override = window.confirm(err.message + '\n\nVoulez-vous forcer cette vente (Nécessite permission) ?');
+          const override = window.confirm(
+            err.message + '\n\nVoulez-vous forcer cette vente (Nécessite permission) ?',
+          );
           if (!override) {
             setLoading(false);
             return;
@@ -110,7 +112,9 @@ export function POSPage() {
         }
       }
 
-      alert(`Vente enregistrée ! Monnaie à rendre: ${amount > total ? (amount - total).toFixed(2) : 0}`);
+      alert(
+        `Vente enregistrée ! Monnaie à rendre: ${amount > total ? (amount - total).toFixed(2) : 0}`,
+      );
       cart.clearCart();
       setPaymentModal(false);
       setSelectedCustomerId('anonymous');
@@ -188,14 +192,19 @@ export function POSPage() {
 
         <div className="p-4 border-b bg-slate-50">
           <label className="text-sm font-medium mb-1 block">Client</label>
-          <Select value={selectedCustomerId} onValueChange={setSelectedCustomerId}>
+          <Select
+            value={selectedCustomerId}
+            onValueChange={(val) => val && setSelectedCustomerId(val)}
+          >
             <SelectTrigger className="bg-white">
               <SelectValue placeholder="Sélectionner un client" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="anonymous">-- Client de passage (Anonyme) --</SelectItem>
               {customers.map((c) => (
-                <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                <SelectItem key={c.id} value={c.id}>
+                  {c.name}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -334,14 +343,16 @@ export function POSPage() {
               </div>
             )}
 
-            {parseFloat(amountPaid) < cart.getTotal() && selectedCustomerId !== 'anonymous' && !isNaN(parseFloat(amountPaid)) && (
-              <div className="flex justify-between p-3 bg-red-50 text-red-700 rounded-lg border border-red-200">
-                <span className="font-medium">Reste à payer (Dette) :</span>
-                <span className="font-bold text-lg">
-                  {(cart.getTotal() - parseFloat(amountPaid)).toFixed(2)} F
-                </span>
-              </div>
-            )}
+            {parseFloat(amountPaid) < cart.getTotal() &&
+              selectedCustomerId !== 'anonymous' &&
+              !isNaN(parseFloat(amountPaid)) && (
+                <div className="flex justify-between p-3 bg-red-50 text-red-700 rounded-lg border border-red-200">
+                  <span className="font-medium">Reste à payer (Dette) :</span>
+                  <span className="font-bold text-lg">
+                    {(cart.getTotal() - parseFloat(amountPaid)).toFixed(2)} F
+                  </span>
+                </div>
+              )}
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setPaymentModal(false)}>
@@ -349,7 +360,11 @@ export function POSPage() {
             </Button>
             <Button
               onClick={handleCheckout}
-              disabled={loading || isNaN(parseFloat(amountPaid)) || (parseFloat(amountPaid) < cart.getTotal() && selectedCustomerId === 'anonymous')}
+              disabled={
+                loading ||
+                isNaN(parseFloat(amountPaid)) ||
+                (parseFloat(amountPaid) < cart.getTotal() && selectedCustomerId === 'anonymous')
+              }
               className="gap-2"
             >
               <CheckCircle className="w-4 h-4" /> Valider l'encaissement

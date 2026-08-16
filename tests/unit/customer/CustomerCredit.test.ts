@@ -7,8 +7,8 @@ import { prisma } from '../../../electron/services/prisma';
 // Mock auth service
 vi.mock('../../../electron/services/auth.service', () => ({
   authService: {
-    getCurrentUser: vi.fn(() => ({ id: 'user-1' }))
-  }
+    getCurrentUser: vi.fn(() => ({ id: 'user-1' })),
+  },
 }));
 
 describe('Customer Credit and Payments', () => {
@@ -17,6 +17,7 @@ describe('Customer Credit and Payments', () => {
   let userId = 'user-1';
 
   beforeEach(async () => {
+    await prisma.stockMovement.deleteMany();
     await prisma.cashMovement.deleteMany();
     await prisma.payment.deleteMany();
     await prisma.saleItem.deleteMany();
@@ -27,20 +28,37 @@ describe('Customer Credit and Payments', () => {
 
     const cat = await prisma.category.create({ data: { name: 'TestCat' } });
     const prod = await prisma.product.create({
-      data: { name: 'Produit 1', categoryId: cat.id, pricePurchase: 1000, priceSale: 5000, stockCurrent: 100 }
+      data: {
+        name: 'Produit 1',
+        sku: 'TEST-SKU-CUSTOMER',
+        categoryId: cat.id,
+        pricePurchase: 1000,
+        priceSale: 5000,
+        stockCurrent: 100,
+      },
     });
     productId = prod.id;
 
     // We assume user-1 exists
     const userExists = await prisma.user.findUnique({ where: { id: userId } });
     if (!userExists) {
-       const role = await prisma.role.findFirst() || await prisma.role.create({ data: { name: 'ADMIN', permissions: '*' } });
-       await prisma.user.create({ data: { id: userId, email: 'test@finance.com', passwordHash: 'hash', name: 'Tester', roleId: role.id }});
+      const role =
+        (await prisma.role.findFirst()) ||
+        (await prisma.role.create({ data: { name: 'ADMIN', permissions: '*' } }));
+      await prisma.user.create({
+        data: {
+          id: userId,
+          email: 'test@finance.com',
+          passwordHash: 'hash',
+          name: 'Tester',
+          roleId: role.id,
+        },
+      });
     }
 
     const customer = await customerRepository.create({
       name: 'Test Customer',
-      creditLimit: 50000
+      creditLimit: 50000,
     });
     customerId = customer.id;
   });
@@ -57,9 +75,7 @@ describe('Customer Credit and Payments', () => {
       total: 10000,
       amountPaid: 4000,
       paymentMethod: 'CASH',
-      items: [
-        { productId, quantity: 2, unitPrice: 5000, discount: 0, subTotal: 10000 }
-      ]
+      items: [{ productId, quantity: 2, unitPrice: 5000, discount: 0, subTotal: 10000 }],
     });
 
     const balanceData = await customerRepository.getBalance(customerId);
@@ -71,20 +87,20 @@ describe('Customer Credit and Payments', () => {
   it('devrait bloquer la vente si la limite de crédit est dépassée', async () => {
     // Limite = 50 000
     // Vente de 60 000 à crédit (payé 0)
-    await expect(saleRepository.createSaleTransaction({
-      saleNumber: 'SALE-02',
-      userId,
-      customerId,
-      subtotal: 60000,
-      discount: 0,
-      tax: 0,
-      total: 60000,
-      amountPaid: 0,
-      paymentMethod: 'CASH',
-      items: [
-        { productId, quantity: 12, unitPrice: 5000, discount: 0, subTotal: 60000 }
-      ]
-    })).rejects.toThrow(/Limite de crédit dépassée/);
+    await expect(
+      saleRepository.createSaleTransaction({
+        saleNumber: 'SALE-02',
+        userId,
+        customerId,
+        subtotal: 60000,
+        discount: 0,
+        tax: 0,
+        total: 60000,
+        amountPaid: 0,
+        paymentMethod: 'CASH',
+        items: [{ productId, quantity: 12, unitPrice: 5000, discount: 0, subTotal: 60000 }],
+      }),
+    ).rejects.toThrow(/Limite de crédit dépassée/);
   });
 
   it('devrait autoriser le dépassement si overrideCredit est true', async () => {
@@ -99,15 +115,15 @@ describe('Customer Credit and Payments', () => {
       amountPaid: 0,
       paymentMethod: 'CASH',
       overrideCredit: true,
-      items: [
-        { productId, quantity: 12, unitPrice: 5000, discount: 0, subTotal: 60000 }
-      ]
+      items: [{ productId, quantity: 12, unitPrice: 5000, discount: 0, subTotal: 60000 }],
     });
 
     const balanceData = await customerRepository.getBalance(customerId);
     expect(balanceData.balance).toBe(60000);
 
-    const auditLogs = await prisma.auditLog.findMany({ where: { action: 'CREDIT_LIMIT_OVERRIDE' } });
+    const auditLogs = await prisma.auditLog.findMany({
+      where: { action: 'CREDIT_LIMIT_OVERRIDE' },
+    });
     expect(auditLogs.length).toBe(1);
   });
 
@@ -122,16 +138,14 @@ describe('Customer Credit and Payments', () => {
       total: 10000,
       amountPaid: 0,
       paymentMethod: 'CASH',
-      items: [
-        { productId, quantity: 2, unitPrice: 5000, discount: 0, subTotal: 10000 }
-      ]
+      items: [{ productId, quantity: 2, unitPrice: 5000, discount: 0, subTotal: 10000 }],
     });
 
     await customerPaymentRepository.createPayment({
       customerId,
       amount: 6000,
       paymentMethod: 'CASH',
-      userId
+      userId,
     });
 
     const balanceData = await customerRepository.getBalance(customerId);

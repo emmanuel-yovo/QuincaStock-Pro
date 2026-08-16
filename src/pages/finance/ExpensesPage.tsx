@@ -4,8 +4,21 @@ import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/ca
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
-import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '../../components/ui/table';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../../components/ui/dialog';
+import {
+  Table,
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
+} from '../../components/ui/table';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '../../components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
 
 export function ExpensesPage() {
@@ -13,10 +26,15 @@ export function ExpensesPage() {
   const [categories, setCategories] = useState<any[]>([]);
   const [isExpenseDialogOpen, setIsExpenseDialogOpen] = useState(false);
   const [isCategoryDialogOpen, setIsCategoryDialogOpen] = useState(false);
-  
+
   // Forms
   const [catName, setCatName] = useState('');
-  const [expenseData, setExpenseData] = useState({ categoryId: '', amount: 0, description: '', paymentMethod: 'CASH' });
+  const [expenseData, setExpenseData] = useState({
+    categoryId: '',
+    amount: 0,
+    description: '',
+    paymentMethod: 'CASH',
+  });
 
   useEffect(() => {
     loadData();
@@ -56,12 +74,17 @@ export function ExpensesPage() {
   };
 
   const handleCancelExpense = async (id: string) => {
-    if (!confirm('Êtes-vous sûr de vouloir annuler cette dépense ? Cela va générer une écriture de remboursement en caisse.')) return;
+    if (
+      !confirm(
+        'Êtes-vous sûr de vouloir annuler cette dépense ? Cela va générer une écriture de remboursement en caisse.',
+      )
+    )
+      return;
     try {
       await window.electron.expense.cancel(id);
       loadData();
     } catch (e: any) {
-      alert(e.message || 'Erreur lors de l\'annulation');
+      alert(e.message || "Erreur lors de l'annulation");
     }
   };
 
@@ -70,7 +93,9 @@ export function ExpensesPage() {
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Dépenses</h1>
-          <p className="text-muted-foreground">Gérez vos catégories et vos dépenses opérationnelles.</p>
+          <p className="text-muted-foreground">
+            Gérez vos catégories et vos dépenses opérationnelles.
+          </p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => setIsCategoryDialogOpen(true)} className="gap-2">
@@ -89,7 +114,7 @@ export function ExpensesPage() {
           <TabsTrigger value="expenses">Dépenses</TabsTrigger>
           <TabsTrigger value="categories">Catégories</TabsTrigger>
         </TabsList>
-        
+
         <TabsContent value="expenses">
           <Card>
             <CardHeader>
@@ -118,14 +143,23 @@ export function ExpensesPage() {
                       <TableCell>{e.description || '-'}</TableCell>
                       <TableCell>{e.paymentMethod}</TableCell>
                       <TableCell>
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${e.status === 'PAID' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                        <span
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${e.status === 'PAID' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}
+                        >
                           {e.status}
                         </span>
                       </TableCell>
-                      <TableCell className="text-right font-bold">{e.amount.toLocaleString()} FCFA</TableCell>
+                      <TableCell className="text-right font-bold">
+                        {e.amount.toLocaleString()} FCFA
+                      </TableCell>
                       <TableCell className="text-right">
                         {e.status !== 'CANCELLED' && (
-                          <Button variant="ghost" size="sm" onClick={() => handleCancelExpense(e.id)} title="Annuler la dépense">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleCancelExpense(e.id)}
+                            title="Annuler la dépense"
+                          >
                             <Ban className="h-4 w-4 text-destructive" />
                           </Button>
                         )}
@@ -134,7 +168,9 @@ export function ExpensesPage() {
                   ))}
                   {expenses.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={8} className="text-center py-4 text-muted-foreground">Aucune dépense enregistrée.</TableCell>
+                      <TableCell colSpan={8} className="text-center py-4 text-muted-foreground">
+                        Aucune dépense enregistrée.
+                      </TableCell>
                     </TableRow>
                   )}
                 </TableBody>
@@ -161,7 +197,9 @@ export function ExpensesPage() {
                     <TableRow key={c.id}>
                       <TableCell className="font-medium">{c.name}</TableCell>
                       <TableCell>
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${c.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                        <span
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${c.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}
+                        >
                           {c.isActive ? 'Actif' : 'Inactif'}
                         </span>
                       </TableCell>
@@ -183,12 +221,20 @@ export function ExpensesPage() {
           <div className="grid gap-4 py-4">
             <div className="grid grid-cols-4 items-center gap-4">
               <Label className="text-right">Nom</Label>
-              <Input className="col-span-3" value={catName} onChange={(e) => setCatName(e.target.value)} />
+              <Input
+                className="col-span-3"
+                value={catName}
+                onChange={(e) => setCatName(e.target.value)}
+              />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsCategoryDialogOpen(false)}>Annuler</Button>
-            <Button onClick={handleCreateCategory} disabled={!catName}>Créer</Button>
+            <Button variant="outline" onClick={() => setIsCategoryDialogOpen(false)}>
+              Annuler
+            </Button>
+            <Button onClick={handleCreateCategory} disabled={!catName}>
+              Créer
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -202,22 +248,34 @@ export function ExpensesPage() {
           <div className="grid gap-4 py-4">
             <div className="grid grid-cols-4 items-center gap-4">
               <Label className="text-right">Catégorie</Label>
-              <select 
+              <select
                 className="col-span-3 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background"
                 value={expenseData.categoryId}
                 onChange={(e) => setExpenseData({ ...expenseData, categoryId: e.target.value })}
               >
                 <option value="">Sélectionner...</option>
-                {categories.filter(c => c.isActive).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                {categories
+                  .filter((c) => c.isActive)
+                  .map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
               </select>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label className="text-right">Montant</Label>
-              <Input type="number" min="0" className="col-span-3" value={expenseData.amount} onChange={(e) => setExpenseData({ ...expenseData, amount: Number(e.target.value) })} />
+              <Input
+                type="number"
+                min="0"
+                className="col-span-3"
+                value={expenseData.amount}
+                onChange={(e) => setExpenseData({ ...expenseData, amount: Number(e.target.value) })}
+              />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label className="text-right">Méthode</Label>
-              <select 
+              <select
                 className="col-span-3 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background"
                 value={expenseData.paymentMethod}
                 onChange={(e) => setExpenseData({ ...expenseData, paymentMethod: e.target.value })}
@@ -229,12 +287,23 @@ export function ExpensesPage() {
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label className="text-right">Description</Label>
-              <Input className="col-span-3" value={expenseData.description} onChange={(e) => setExpenseData({ ...expenseData, description: e.target.value })} />
+              <Input
+                className="col-span-3"
+                value={expenseData.description}
+                onChange={(e) => setExpenseData({ ...expenseData, description: e.target.value })}
+              />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsExpenseDialogOpen(false)}>Annuler</Button>
-            <Button onClick={handleCreateExpense} disabled={!expenseData.categoryId || expenseData.amount <= 0}>Enregistrer</Button>
+            <Button variant="outline" onClick={() => setIsExpenseDialogOpen(false)}>
+              Annuler
+            </Button>
+            <Button
+              onClick={handleCreateExpense}
+              disabled={!expenseData.categoryId || expenseData.amount <= 0}
+            >
+              Enregistrer
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

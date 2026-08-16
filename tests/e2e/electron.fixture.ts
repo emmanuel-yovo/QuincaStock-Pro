@@ -19,7 +19,7 @@ export const test = base.extend<{
 
     // Wait for the first window
     const window = await electronApp.firstWindow();
-    
+
     // Pass it to the test
     await use(window);
 

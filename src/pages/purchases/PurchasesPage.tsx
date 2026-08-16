@@ -4,7 +4,14 @@ import { Plus, Search } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
-import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '../../components/ui/table';
+import {
+  Table,
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
+} from '../../components/ui/table';
 
 export function PurchasesPage() {
   const [purchases, setPurchases] = useState<any[]>([]);
@@ -24,9 +31,10 @@ export function PurchasesPage() {
     }
   };
 
-  const filtered = purchases.filter(p => 
-    p.purchaseNumber.toLowerCase().includes(search.toLowerCase()) || 
-    p.supplier?.name.toLowerCase().includes(search.toLowerCase())
+  const filtered = purchases.filter(
+    (p) =>
+      p.purchaseNumber.toLowerCase().includes(search.toLowerCase()) ||
+      p.supplier?.name.toLowerCase().includes(search.toLowerCase()),
   );
 
   return (
@@ -72,7 +80,7 @@ export function PurchasesPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filtered.map(p => (
+              {filtered.map((p) => (
                 <TableRow key={p.id}>
                   <TableCell className="font-medium">{p.purchaseNumber}</TableCell>
                   <TableCell>{new Date(p.date).toLocaleDateString()}</TableCell>
@@ -83,13 +91,19 @@ export function PurchasesPage() {
                     </span>
                   </TableCell>
                   <TableCell>
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${p.paymentStatus === 'PAID' ? 'bg-green-100 text-green-800' : p.paymentStatus === 'PARTIAL' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'}`}>
+                    <span
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${p.paymentStatus === 'PAID' ? 'bg-green-100 text-green-800' : p.paymentStatus === 'PARTIAL' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'}`}
+                    >
                       {p.paymentStatus}
                     </span>
                   </TableCell>
                   <TableCell className="text-right">{p.total.toLocaleString()} FCFA</TableCell>
                   <TableCell className="text-right">
-                    <Button variant="ghost" size="sm" onClick={() => navigate(`/purchases/${p.id}`)}>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => navigate(`/purchases/${p.id}`)}
+                    >
                       Détails
                     </Button>
                   </TableCell>

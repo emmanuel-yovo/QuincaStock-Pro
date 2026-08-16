@@ -32,7 +32,10 @@ export const inventoryRepository = {
 
       const id = crypto.randomUUID();
       // Générer une référence lisible (ex: INV-20231024-XXXX)
-      const dateStr = new Date().toISOString().replace(/[-T:.Z]/g, '').slice(0, 14);
+      const dateStr = new Date()
+        .toISOString()
+        .replace(/[-T:.Z]/g, '')
+        .slice(0, 14);
       const reference = `INV-${dateStr}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
 
       const session = await tx.inventorySession.create({
@@ -74,7 +77,7 @@ export const inventoryRepository = {
       const difference = input.countedQuantity - expectedQuantity;
 
       if (difference !== 0 && (!input.reason || input.reason.trim() === '')) {
-        throw new Error('Une raison est obligatoire lorsqu\'il y a une différence de stock.');
+        throw new Error("Une raison est obligatoire lorsqu'il y a une différence de stock.");
       }
 
       // Si le statut était DRAFT, le passer à COUNTING
@@ -83,7 +86,13 @@ export const inventoryRepository = {
           where: { id: session.id },
           data: { status: 'COUNTING' },
         });
-        await enqueueSyncAction(tx as any, 'InventorySession', session.id, 'UPDATE', updatedSession);
+        await enqueueSyncAction(
+          tx as any,
+          'InventorySession',
+          session.id,
+          'UPDATE',
+          updatedSession,
+        );
       }
 
       // Vérifier si un comptage existe déjà pour ce produit dans cette session
@@ -151,7 +160,9 @@ export const inventoryRepository = {
 
         if (product.stockCurrent !== count.expectedQuantity) {
           if (!forceOverride) {
-            throw new Error(`Conflit détecté: Le stock du produit '${product.name}' a changé (attendu: ${count.expectedQuantity}, réel: ${product.stockCurrent}). Veuillez re-vérifier ou forcer la validation.`);
+            throw new Error(
+              `Conflit détecté: Le stock du produit '${product.name}' a changé (attendu: ${count.expectedQuantity}, réel: ${product.stockCurrent}). Veuillez re-vérifier ou forcer la validation.`,
+            );
           } else {
             // Si override, on recalcule la vraie différence par rapport au NOUVEAU stock.
             // On conserve la countedQuantity de l'utilisateur.
@@ -164,7 +175,7 @@ export const inventoryRepository = {
               },
             });
             await enqueueSyncAction(tx as any, 'InventoryCount', count.id, 'UPDATE', updatedCount);
-            
+
             // Log d'audit pour le forçage
             const audit = await tx.auditLog.create({
               data: {
@@ -173,7 +184,7 @@ export const inventoryRepository = {
                 entity: 'InventorySession',
                 entityId: sessionId,
                 details: `Forçage de la validation pour le produit ${product.name} suite à changement de stock.`,
-              }
+              },
             });
             await enqueueSyncAction(tx as any, 'AuditLog', audit.id, 'INSERT', audit);
 
@@ -196,7 +207,7 @@ export const inventoryRepository = {
 
           const movementId = crypto.randomUUID();
           const type = count.difference > 0 ? 'ADJUSTMENT_IN' : 'ADJUSTMENT_OUT';
-          
+
           const newStock = product.stockCurrent + count.difference;
 
           // Création mouvement
@@ -221,13 +232,13 @@ export const inventoryRepository = {
               referenceId: sessionId,
               userId: userId,
               operationId: crypto.randomUUID(),
-            }
+            },
           });
           // Note: On outrepasse les types énumérés dans le commentaire, c'est un string en DB, donc OK.
           // Je corrige le data object pour forcer "ADJUSTMENT" et quantity signée
           await tx.stockMovement.update({
-             where: { id: move.id },
-             data: { type: 'ADJUSTMENT', quantity: count.difference }
+            where: { id: move.id },
+            data: { type: 'ADJUSTMENT', quantity: count.difference },
           });
 
           await enqueueSyncAction(tx as any, 'StockMovement', move.id, 'INSERT', move);
@@ -258,7 +269,7 @@ export const inventoryRepository = {
           action: 'INVENTORY_VALIDATE',
           entity: 'InventorySession',
           entityId: sessionId,
-        }
+        },
       });
       await enqueueSyncAction(tx as any, 'AuditLog', audit.id, 'INSERT', audit);
 
@@ -270,7 +281,8 @@ export const inventoryRepository = {
     return prisma.$transaction(async (tx) => {
       const session = await tx.inventorySession.findUnique({ where: { id: sessionId } });
       if (!session) throw new Error('Session introuvable');
-      if (session.status === 'COMPLETED') throw new Error('Impossible d\'annuler une session déjà validée.');
+      if (session.status === 'COMPLETED')
+        throw new Error("Impossible d'annuler une session déjà validée.");
 
       const cancelledSession = await tx.inventorySession.update({
         where: { id: sessionId },
@@ -284,7 +296,7 @@ export const inventoryRepository = {
           action: 'INVENTORY_CANCEL',
           entity: 'InventorySession',
           entityId: sessionId,
-        }
+        },
       });
       await enqueueSyncAction(tx as any, 'AuditLog', audit.id, 'INSERT', audit);
 

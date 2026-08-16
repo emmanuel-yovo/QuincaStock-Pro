@@ -4,7 +4,14 @@ import { ArrowLeft, Edit, Building2, Phone, Mail, MapPin } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
-import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '../../components/ui/table';
+import {
+  Table,
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
+} from '../../components/ui/table';
 
 export function SupplierDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -40,7 +47,9 @@ export function SupplierDetailPage() {
         </div>
         <div className="text-right mr-4">
           <div className="text-sm text-muted-foreground">Dette fournisseur</div>
-          <div className={`text-2xl font-bold ${supplier.debt > 0 ? 'text-red-600' : 'text-green-600'}`}>
+          <div
+            className={`text-2xl font-bold ${supplier.debt > 0 ? 'text-red-600' : 'text-green-600'}`}
+          >
             {supplier.debt.toLocaleString()} FCFA
           </div>
         </div>
@@ -80,11 +89,15 @@ export function SupplierDetailPage() {
             <Tabs defaultValue="purchases" className="w-full">
               <div className="border-b px-6 py-2">
                 <TabsList>
-                  <TabsTrigger value="purchases">Achats ({supplier.purchases?.length || 0})</TabsTrigger>
-                  <TabsTrigger value="payments">Paiements ({supplier.supplierPayments?.length || 0})</TabsTrigger>
+                  <TabsTrigger value="purchases">
+                    Achats ({supplier.purchases?.length || 0})
+                  </TabsTrigger>
+                  <TabsTrigger value="payments">
+                    Paiements ({supplier.supplierPayments?.length || 0})
+                  </TabsTrigger>
                 </TabsList>
               </div>
-              
+
               <TabsContent value="purchases" className="p-0">
                 <Table>
                   <TableHeader>
@@ -101,12 +114,16 @@ export function SupplierDetailPage() {
                         <TableCell className="font-medium">{p.purchaseNumber}</TableCell>
                         <TableCell>{new Date(p.date).toLocaleDateString()}</TableCell>
                         <TableCell>{p.status}</TableCell>
-                        <TableCell className="text-right">{p.total.toLocaleString()} FCFA</TableCell>
+                        <TableCell className="text-right">
+                          {p.total.toLocaleString()} FCFA
+                        </TableCell>
                       </TableRow>
                     ))}
                     {!supplier.purchases?.length && (
                       <TableRow>
-                        <TableCell colSpan={4} className="text-center py-4 text-muted-foreground">Aucun achat.</TableCell>
+                        <TableCell colSpan={4} className="text-center py-4 text-muted-foreground">
+                          Aucun achat.
+                        </TableCell>
                       </TableRow>
                     )}
                   </TableBody>
@@ -129,12 +146,16 @@ export function SupplierDetailPage() {
                         <TableCell>{new Date(p.date).toLocaleDateString()}</TableCell>
                         <TableCell>{p.paymentMethod}</TableCell>
                         <TableCell>{p.reference || '-'}</TableCell>
-                        <TableCell className="text-right">{p.amount.toLocaleString()} FCFA</TableCell>
+                        <TableCell className="text-right">
+                          {p.amount.toLocaleString()} FCFA
+                        </TableCell>
                       </TableRow>
                     ))}
                     {!supplier.supplierPayments?.length && (
                       <TableRow>
-                        <TableCell colSpan={4} className="text-center py-4 text-muted-foreground">Aucun paiement.</TableCell>
+                        <TableCell colSpan={4} className="text-center py-4 text-muted-foreground">
+                          Aucun paiement.
+                        </TableCell>
                       </TableRow>
                     )}
                   </TableBody>

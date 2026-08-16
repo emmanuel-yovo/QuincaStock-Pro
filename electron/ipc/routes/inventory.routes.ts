@@ -27,7 +27,7 @@ export function registerInventoryRoutes() {
     const parsed = createSessionSchema.parse(data);
     const user = authService.getCurrentUser();
     if (!user) throw new Error('Non autorisé');
-    
+
     return inventoryRepository.createSession({
       userId: user.id,
       notes: parsed.notes,
@@ -45,17 +45,20 @@ export function registerInventoryRoutes() {
     });
   });
 
-  ipcMain.handle('inventory:validate', async (_, { sessionId, override }: { sessionId: string, override?: boolean }) => {
-    const user = authService.getCurrentUser();
-    if (!user) throw new Error('Non autorisé');
-    
-    return inventoryRepository.validateSession(sessionId, user.id, override);
-  });
+  ipcMain.handle(
+    'inventory:validate',
+    async (_, { sessionId, override }: { sessionId: string; override?: boolean }) => {
+      const user = authService.getCurrentUser();
+      if (!user) throw new Error('Non autorisé');
+
+      return inventoryRepository.validateSession(sessionId, user.id, override);
+    },
+  );
 
   ipcMain.handle('inventory:cancel', async (_, sessionId: string) => {
     const user = authService.getCurrentUser();
     if (!user) throw new Error('Non autorisé');
-    
+
     return inventoryRepository.cancelSession(sessionId, user.id);
   });
 }

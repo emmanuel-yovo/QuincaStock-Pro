@@ -25,9 +25,9 @@ export default function CatalogPage() {
         window.electron.catalog.listCategories(),
         window.electron.catalog.listSuppliers(),
       ]);
-      if (pRes.success) setProducts(pRes.data);
-      if (cRes.success) setCategories(cRes.data);
-      if (sRes.success) setSuppliers(sRes.data);
+      if (pRes) setProducts(pRes);
+      if (cRes) setCategories(cRes);
+      if (sRes) setSuppliers(sRes);
     } catch (error) {
       console.error('Erreur chargement catalogue', error);
     }

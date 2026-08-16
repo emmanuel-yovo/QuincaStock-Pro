@@ -1,13 +1,26 @@
-import { PrismaClient } from '@prisma/client';
+import PrismaDefault from '@prisma/client';
+const { PrismaClient, Prisma } = PrismaDefault;
+export { Prisma };
 import path from 'node:path';
 import { app } from 'electron';
+import fs from 'node:fs';
 
-// Dans un environnement packagé (production), la base de données doit être dans le dossier utilisateur.
-// En développement, on peut la laisser à la racine du projet.
-const dbPath = app.isPackaged
-  ? path.join(app.getPath('userData'), 'database.db')
-  : path.join(process.cwd(), 'dev.db');
+import { pathService } from './path.service';
+
+const isProd = app?.isPackaged;
+
+const dbPath = pathService.getDbPath();
+
+if (isProd) {
+  const needsTemplate = !fs.existsSync(dbPath) || fs.statSync(dbPath).size < 16384;
+  if (needsTemplate) {
+    const templatePath = pathService.getTemplateDbPath();
+    if (fs.existsSync(templatePath)) {
+      fs.copyFileSync(templatePath, dbPath);
+    }
+  }
+}
 
 export const prisma = new PrismaClient({
-  datasourceUrl: `file:${dbPath}`,
+  ...(isProd ? { datasourceUrl: `file:${dbPath}` } : {}),
 });

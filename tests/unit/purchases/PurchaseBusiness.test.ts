@@ -15,9 +15,33 @@ vi.mock('../../../electron/services/auth.service', () => ({
 describe('Purchase Business Logic', () => {
   let mockUser = { id: 'user-1', name: 'Test User' };
 
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
     (authService.getCurrentUser as any).mockReturnValue(mockUser);
+    
+    await prisma.supplierPayment.deleteMany();
+    await prisma.purchaseItem.deleteMany();
+    await prisma.stockMovement.deleteMany();
+    await prisma.purchase.deleteMany();
+    await prisma.supplier.deleteMany();
+    await prisma.product.deleteMany();
+    await prisma.category.deleteMany();
+
+    const userExists = await prisma.user.findUnique({ where: { id: mockUser.id } });
+    if (!userExists) {
+      const role =
+        (await prisma.role.findFirst()) ||
+        (await prisma.role.create({ data: { name: 'ADMIN' } }));
+      await prisma.user.create({
+        data: {
+          id: mockUser.id,
+          email: 'purchase@test.com',
+          passwordHash: 'hash',
+          name: mockUser.name,
+          roleId: role.id,
+        },
+      });
+    }
   });
 
   it('devrait créer un fournisseur (Test 1)', async () => {
@@ -223,9 +247,19 @@ describe('Purchase Business Logic', () => {
 
   it('devrait gérer le paiement fournisseur complet (Test 13)', async () => {
     const supplier = await supplierService.createSupplier({ name: 'Fournisseur A' });
+    const product = await prisma.product.create({
+      data: {
+        name: 'Produit Test 13',
+        sku: 'TEST-PURCHASE-13',
+        pricePurchase: 100,
+        priceSale: 200,
+        categoryId: (await prisma.category.create({ data: { name: 'Cat Test 13' } })).id,
+      },
+    });
+
     const purchase = await purchaseService.createPurchase({
       supplierId: supplier.id,
-      items: [],
+      items: [{ productId: product.id, quantityOrdered: 10, unitCost: 100 }],
       subtotal: 1000,
       discount: 0,
       tax: 0,
@@ -246,9 +280,19 @@ describe('Purchase Business Logic', () => {
 
   it('devrait gérer le paiement partiel et calculer la dette (Test 14 & 15)', async () => {
     const supplier = await supplierService.createSupplier({ name: 'Fournisseur Debt' });
+    const product = await prisma.product.create({
+      data: {
+        name: 'Produit Test Debt',
+        sku: 'TEST-PURCHASE-DEBT',
+        pricePurchase: 100,
+        priceSale: 200,
+        categoryId: (await prisma.category.create({ data: { name: 'Cat Test Debt' } })).id,
+      },
+    });
+
     const purchase = await purchaseService.createPurchase({
       supplierId: supplier.id,
-      items: [],
+      items: [{ productId: product.id, quantityOrdered: 20, unitCost: 100 }],
       subtotal: 2000,
       discount: 0,
       tax: 0,

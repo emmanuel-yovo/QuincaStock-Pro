@@ -1,4 +1,4 @@
-import { Prisma } from '@prisma/client';
+import { Prisma } from '../services/prisma';
 
 export function enqueueSyncAction(
   tx: Prisma.TransactionClient,

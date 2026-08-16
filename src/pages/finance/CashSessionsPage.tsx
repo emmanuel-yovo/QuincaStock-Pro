@@ -1,8 +1,21 @@
 import { useState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
-import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '../../components/ui/table';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../../components/ui/dialog';
+import {
+  Table,
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
+} from '../../components/ui/table';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '../../components/ui/dialog';
 import { Input } from '../../components/ui/input';
 import { format } from 'date-fns';
 import { Banknote, Lock, LockOpen } from 'lucide-react';
@@ -15,7 +28,7 @@ export function CashSessionsPage() {
   const [openingBalance, setOpeningBalance] = useState<number | ''>('');
   const [actualBalance, setActualBalance] = useState<number | ''>('');
   const [notes, setNotes] = useState('');
-  
+
   const [activeSummary, setActiveSummary] = useState<any>(null);
 
   useEffect(() => {
@@ -59,7 +72,7 @@ export function CashSessionsPage() {
       await window.electron.cashSession.close({
         sessionId: activeSummary.session.id,
         actualBalance: Number(actualBalance),
-        notes
+        notes,
       });
       setIsCloseDialog(false);
       setActualBalance('');
@@ -78,7 +91,10 @@ export function CashSessionsPage() {
           <h1 className="text-3xl font-bold tracking-tight">Clôtures de Caisse</h1>
           <p className="text-muted-foreground">Ouvrez, suivez et clôturez votre caisse.</p>
         </div>
-        <Button onClick={() => setIsOpenDialog(true)} className="gap-2 bg-green-600 hover:bg-green-700">
+        <Button
+          onClick={() => setIsOpenDialog(true)}
+          className="gap-2 bg-green-600 hover:bg-green-700"
+        >
           <LockOpen className="h-4 w-4" /> Ouvrir une caisse
         </Button>
       </div>
@@ -109,24 +125,38 @@ export function CashSessionsPage() {
                 <TableRow key={s.id}>
                   <TableCell className="font-mono text-xs">{s.reference}</TableCell>
                   <TableCell>{format(new Date(s.openedAt), 'dd/MM/yyyy HH:mm')}</TableCell>
-                  <TableCell>{s.closedAt ? format(new Date(s.closedAt), 'dd/MM/yyyy HH:mm') : '-'}</TableCell>
+                  <TableCell>
+                    {s.closedAt ? format(new Date(s.closedAt), 'dd/MM/yyyy HH:mm') : '-'}
+                  </TableCell>
                   <TableCell>{s.openingBalance} F</TableCell>
-                  <TableCell>{s.expectedBalance !== null ? s.expectedBalance + ' F' : '-'}</TableCell>
+                  <TableCell>
+                    {s.expectedBalance !== null ? s.expectedBalance + ' F' : '-'}
+                  </TableCell>
                   <TableCell>{s.actualBalance !== null ? s.actualBalance + ' F' : '-'}</TableCell>
-                  <TableCell className={`font-bold ${s.difference < 0 ? 'text-red-600' : s.difference > 0 ? 'text-green-600' : ''}`}>
+                  <TableCell
+                    className={`font-bold ${s.difference < 0 ? 'text-red-600' : s.difference > 0 ? 'text-green-600' : ''}`}
+                  >
                     {s.difference !== null ? s.difference + ' F' : '-'}
                   </TableCell>
                   <TableCell>
-                    <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
-                      s.status === 'OPEN' ? 'bg-blue-100 text-blue-800' :
-                      'bg-gray-100 text-gray-800'
-                    }`}>
+                    <span
+                      className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
+                        s.status === 'OPEN'
+                          ? 'bg-blue-100 text-blue-800'
+                          : 'bg-gray-100 text-gray-800'
+                      }`}
+                    >
                       {s.status}
                     </span>
                   </TableCell>
                   <TableCell>
                     {s.status === 'OPEN' && (
-                      <Button variant="outline" size="sm" className="border-red-200 text-red-600 hover:bg-red-50" onClick={() => openCloseDialog(s.id)}>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="border-red-200 text-red-600 hover:bg-red-50"
+                        onClick={() => openCloseDialog(s.id)}
+                      >
                         <Lock className="w-4 h-4 mr-1" /> Clôturer
                       </Button>
                     )}
@@ -147,12 +177,21 @@ export function CashSessionsPage() {
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
               <label className="text-sm font-medium">Solde de départ (Fond de caisse)</label>
-              <Input type="number" min="0" value={openingBalance} onChange={(e) => setOpeningBalance(Number(e.target.value))} />
+              <Input
+                type="number"
+                min="0"
+                value={openingBalance}
+                onChange={(e) => setOpeningBalance(Number(e.target.value))}
+              />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsOpenDialog(false)}>Annuler</Button>
-            <Button onClick={handleOpenCash} disabled={openingBalance === ''}>Valider</Button>
+            <Button variant="outline" onClick={() => setIsOpenDialog(false)}>
+              Annuler
+            </Button>
+            <Button onClick={handleOpenCash} disabled={openingBalance === ''}>
+              Valider
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -186,20 +225,40 @@ export function CashSessionsPage() {
 
               <div className="grid gap-2 mt-4">
                 <label className="text-sm font-medium">Solde Réel Compté (Espèces)</label>
-                <Input type="number" min="0" value={actualBalance} onChange={(e) => setActualBalance(Number(e.target.value))} className="text-lg font-bold" />
+                <Input
+                  type="number"
+                  min="0"
+                  value={actualBalance}
+                  onChange={(e) => setActualBalance(Number(e.target.value))}
+                  className="text-lg font-bold"
+                />
               </div>
 
               {actualBalance !== '' && Number(actualBalance) !== activeSummary.expectedBalance && (
                 <div className="grid gap-2">
-                  <label className="text-sm font-medium text-red-600">Raison de l'écart (Obligatoire)</label>
-                  <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Ex: Rendu monnaie erroné, perte, etc." />
+                  <label className="text-sm font-medium text-red-600">
+                    Raison de l'écart (Obligatoire)
+                  </label>
+                  <Input
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    placeholder="Ex: Rendu monnaie erroné, perte, etc."
+                  />
                 </div>
               )}
             </div>
           )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsCloseDialog(false)}>Annuler</Button>
-            <Button onClick={handleCloseCash} disabled={actualBalance === '' || (Number(actualBalance) !== activeSummary?.expectedBalance && notes.trim() === '')}>
+            <Button variant="outline" onClick={() => setIsCloseDialog(false)}>
+              Annuler
+            </Button>
+            <Button
+              onClick={handleCloseCash}
+              disabled={
+                actualBalance === '' ||
+                (Number(actualBalance) !== activeSummary?.expectedBalance && notes.trim() === '')
+              }
+            >
               Clôturer définitivement
             </Button>
           </DialogFooter>

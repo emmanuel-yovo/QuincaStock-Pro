@@ -97,7 +97,7 @@ export function registerIpcRoute<T, R>(route: IpcRoute<T, R>) {
       if (error instanceof z.ZodError) {
         return {
           success: false,
-          error: 'Données invalides : ' + error.errors.map((e) => e.message).join(', '),
+          error: 'Données invalides : ' + error.issues.map((e: any) => e.message).join(', '),
         };
       }
 

@@ -1,7 +1,17 @@
 import { Outlet, Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/auth.store';
 import { Button } from '../components/ui/button';
-import { LogOut, Users, Package, ShoppingCart, LayoutDashboard, Database, ClipboardList, Banknote, ShieldAlert } from 'lucide-react';
+import {
+  LogOut,
+  Users,
+  Package,
+  ShoppingCart,
+  LayoutDashboard,
+  Database,
+  ClipboardList,
+  Banknote,
+  ShieldAlert,
+} from 'lucide-react';
 
 export default function AppLayout() {
   const { user, logout } = useAuthStore();

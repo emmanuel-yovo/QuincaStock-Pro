@@ -3,15 +3,14 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { prisma } from './prisma';
 import { logger } from './log.service';
+import { pathService } from './path.service';
 
 export class BackupService {
   private backupDir: string;
   private retentionDays: number = 30;
 
   constructor() {
-    // Dans les tests, app peut ne pas être défini immédiatement
-    const userDataPath = app ? app.getPath('userData') : path.join(process.cwd(), '.temp_userData');
-    this.backupDir = path.join(userDataPath, 'backups');
+    this.backupDir = pathService.getBackupsPath();
     if (!fs.existsSync(this.backupDir)) {
       fs.mkdirSync(this.backupDir, { recursive: true });
     }
@@ -27,15 +26,15 @@ export class BackupService {
       logger.info(`Démarrage du backup vers ${backupPath}`);
       await prisma.$executeRawUnsafe(`VACUUM INTO '${backupPath}'`);
       logger.info('Backup terminé avec succès.');
-      
+
       await this.cleanOldBackups();
-      
+
       return backupPath;
     } catch (err) {
       logger.error('Erreur lors du backup SQLite', err);
       // Fallback à copyFileSync si VACUUM INTO échoue (ex: version SQLite obsolète ou db fermée)
       try {
-        const dbPath = path.join(this.backupDir, '..', 'dev.db'); // Chemin approximatif si Prisma ne l'expose pas
+        const dbPath = pathService.getDbPath();
         if (fs.existsSync(dbPath)) {
           fs.copyFileSync(dbPath, backupPath);
           logger.info(`Backup de secours (copyFileSync) terminé vers ${backupPath}`);
@@ -56,10 +55,10 @@ export class BackupService {
 
       for (const file of files) {
         if (!file.endsWith('.db')) continue;
-        
+
         const filePath = path.join(this.backupDir, file);
         const stats = fs.statSync(filePath);
-        
+
         if (now - stats.mtimeMs > maxAgeMs) {
           fs.unlinkSync(filePath);
           logger.info(`Backup ancien supprimé : ${file}`);

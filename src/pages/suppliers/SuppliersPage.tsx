@@ -4,8 +4,21 @@ import { Plus, Search, Building2, Phone } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
-import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '../../components/ui/table';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../../components/ui/dialog';
+import {
+  Table,
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
+} from '../../components/ui/table';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '../../components/ui/dialog';
 import { Label } from '../../components/ui/label';
 
 export function SuppliersPage() {
@@ -15,10 +28,6 @@ export function SuppliersPage() {
   const [formData, setFormData] = useState({ name: '', phone: '', email: '', companyName: '' });
   const navigate = useNavigate();
 
-  useEffect(() => {
-    loadSuppliers();
-  }, []);
-
   const loadSuppliers = async () => {
     try {
       const data = await window.electron.supplier.list();
@@ -27,6 +36,10 @@ export function SuppliersPage() {
       console.error(e);
     }
   };
+
+  useEffect(() => {
+    loadSuppliers();
+  }, []);
 
   const handleCreate = async () => {
     try {
@@ -39,9 +52,10 @@ export function SuppliersPage() {
     }
   };
 
-  const filtered = suppliers.filter(s => 
-    s.name.toLowerCase().includes(search.toLowerCase()) || 
-    (s.companyName && s.companyName.toLowerCase().includes(search.toLowerCase()))
+  const filtered = suppliers.filter(
+    (s) =>
+      s.name.toLowerCase().includes(search.toLowerCase()) ||
+      (s.companyName && s.companyName.toLowerCase().includes(search.toLowerCase())),
   );
 
   return (
@@ -85,7 +99,7 @@ export function SuppliersPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filtered.map(s => (
+              {filtered.map((s) => (
                 <TableRow key={s.id}>
                   <TableCell className="font-medium">{s.name}</TableCell>
                   <TableCell>
@@ -102,13 +116,21 @@ export function SuppliersPage() {
                   </TableCell>
                   <TableCell>
                     {s.isActive ? (
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Actif</span>
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                        Actif
+                      </span>
                     ) : (
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">Inactif</span>
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                        Inactif
+                      </span>
                     )}
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button variant="ghost" size="sm" onClick={() => navigate(`/suppliers/${s.id}`)}>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => navigate(`/suppliers/${s.id}`)}
+                    >
                       Détails
                     </Button>
                   </TableCell>
@@ -134,24 +156,44 @@ export function SuppliersPage() {
           <div className="grid gap-4 py-4">
             <div className="grid grid-cols-4 items-center gap-4">
               <Label className="text-right">Nom contact *</Label>
-              <Input className="col-span-3" value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} />
+              <Input
+                className="col-span-3"
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label className="text-right">Entreprise</Label>
-              <Input className="col-span-3" value={formData.companyName} onChange={e => setFormData({ ...formData, companyName: e.target.value })} />
+              <Input
+                className="col-span-3"
+                value={formData.companyName}
+                onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
+              />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label className="text-right">Téléphone</Label>
-              <Input className="col-span-3" value={formData.phone} onChange={e => setFormData({ ...formData, phone: e.target.value })} />
+              <Input
+                className="col-span-3"
+                value={formData.phone}
+                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+              />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label className="text-right">Email</Label>
-              <Input className="col-span-3" value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value })} />
+              <Input
+                className="col-span-3"
+                value={formData.email}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+              />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsDialogOpen(false)}>Annuler</Button>
-            <Button onClick={handleCreate} disabled={!formData.name}>Créer</Button>
+            <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
+              Annuler
+            </Button>
+            <Button onClick={handleCreate} disabled={!formData.name}>
+              Créer
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

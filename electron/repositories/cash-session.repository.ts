@@ -30,7 +30,10 @@ export const cashSessionRepository = {
       }
 
       const id = crypto.randomUUID();
-      const dateStr = new Date().toISOString().replace(/[-T:.Z]/g, '').slice(0, 14);
+      const dateStr = new Date()
+        .toISOString()
+        .replace(/[-T:.Z]/g, '')
+        .slice(0, 14);
       const reference = `CASH-${dateStr}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
 
       const session = await tx.cashSession.create({
@@ -54,7 +57,7 @@ export const cashSessionRepository = {
           entity: 'CashSession',
           entityId: session.id,
           details: `Caisse ouverte avec ${input.openingBalance} FCFA`,
-        }
+        },
       });
       await enqueueSyncAction(tx as any, 'AuditLog', audit.id, 'INSERT', audit);
 
@@ -80,9 +83,9 @@ export const cashSessionRepository = {
         userId: session.userId,
         createdAt: {
           gte: session.openedAt,
-          lte: endDate,
+          ...(session.closedAt ? { lte: session.closedAt } : {}),
         },
-      }
+      },
     });
 
     let totalIn = 0;
@@ -114,10 +117,11 @@ export const cashSessionRepository = {
       });
 
       if (!session) throw new Error('Session introuvable');
-      if (session.status !== 'OPEN') throw new Error(`La session est déjà au statut ${session.status}`);
+      if (session.status !== 'OPEN')
+        throw new Error(`La session est déjà au statut ${session.status}`);
       if (session.userId !== input.userId) {
-         // Sauf si admin, on limite la clôture au propriétaire de la caisse
-         // On passe pour l'instant.
+        // Sauf si admin, on limite la clôture au propriétaire de la caisse
+        // On passe pour l'instant.
       }
 
       // Recalcul du expectedBalance
@@ -126,9 +130,9 @@ export const cashSessionRepository = {
           userId: session.userId,
           createdAt: {
             gte: session.openedAt,
-            lte: new Date(),
+            ...(session.closedAt ? { lte: session.closedAt } : {}),
           },
-        }
+        },
       });
 
       let netCash = 0;
@@ -140,7 +144,7 @@ export const cashSessionRepository = {
       const difference = input.actualBalance - expectedBalance;
 
       if (Math.abs(difference) > 0 && (!input.notes || input.notes.trim() === '')) {
-        throw new Error('Une justification est requise en cas d\'écart de caisse.');
+        throw new Error("Une justification est requise en cas d'écart de caisse.");
       }
 
       const closedSession = await tx.cashSession.update({
@@ -164,7 +168,7 @@ export const cashSessionRepository = {
           entity: 'CashSession',
           entityId: closedSession.id,
           details: `Caisse fermée. Attendu: ${expectedBalance}, Réel: ${input.actualBalance}, Ecart: ${difference}`,
-        }
+        },
       });
       await enqueueSyncAction(tx as any, 'AuditLog', audit.id, 'INSERT', audit);
 
@@ -179,5 +183,5 @@ export const cashSessionRepository = {
         user: { select: { name: true } },
       },
     });
-  }
+  },
 };

@@ -12,6 +12,8 @@ const mockTx = {
   saleItem: { create: vi.fn() },
   payment: { create: vi.fn() },
   stockMovement: { create: vi.fn() },
+  cashMovement: { create: vi.fn() },
+  auditLog: { create: vi.fn() },
 };
 
 vi.mock('../../../electron/services/prisma', () => ({
@@ -66,6 +68,8 @@ describe('SaleRepository', () => {
     mockTx.saleItem.create.mockResolvedValue(fakeSaleItem);
     mockTx.payment.create.mockResolvedValue(fakePayment);
     mockTx.stockMovement.create.mockResolvedValue(fakeMovement);
+    mockTx.cashMovement.create.mockResolvedValue({ id: 'cash-move-1' });
+    mockTx.auditLog.create.mockResolvedValue({ id: 'audit-1' });
     mockTx.product.update.mockResolvedValue({ id: 'prod-1', stockCurrent: 40 }); // 50 - 10
 
     await saleRepository.createSaleTransaction({

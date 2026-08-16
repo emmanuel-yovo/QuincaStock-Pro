@@ -1,17 +1,21 @@
-import { Prisma } from '@prisma/client';
-import { prisma } from '../services/prisma';
+import { prisma, Prisma } from '../services/prisma';
 import { v4 as uuidv4 } from 'uuid';
 
 export class ExpenseRepository {
-  async create(data: Omit<Prisma.ExpenseUncheckedCreateInput, 'id' | 'expenseNumber' | 'operationId' | 'createdAt' | 'updatedAt' | 'status'> & { status?: string }) {
+  async create(
+    data: Omit<
+      Prisma.ExpenseUncheckedCreateInput,
+      'id' | 'expenseNumber' | 'operationId' | 'createdAt' | 'updatedAt' | 'status'
+    > & { status?: string },
+  ) {
     return prisma.$transaction(async (tx) => {
       const today = new Date();
       const count = await tx.expense.count({
         where: {
           createdAt: {
-            gte: new Date(today.getFullYear(), today.getMonth(), today.getDate())
-          }
-        }
+            gte: new Date(today.getFullYear(), today.getMonth(), today.getDate()),
+          },
+        },
       });
 
       const expenseNumber = `EXP-${today.getFullYear()}${(today.getMonth() + 1).toString().padStart(2, '0')}${today.getDate().toString().padStart(2, '0')}-${(count + 1).toString().padStart(3, '0')}`;
@@ -22,12 +26,12 @@ export class ExpenseRepository {
           ...data,
           expenseNumber,
           status,
-          operationId: uuidv4()
+          operationId: uuidv4(),
         },
         include: {
           category: true,
-          supplier: true
-        }
+          supplier: true,
+        },
       });
 
       await tx.syncQueue.create({
@@ -35,8 +39,8 @@ export class ExpenseRepository {
           entity: 'Expense',
           entityId: expense.id,
           operation: 'INSERT',
-          payload: JSON.stringify(expense)
-        }
+          payload: JSON.stringify(expense),
+        },
       });
 
       // Si c'est payé, on crée un mouvement de caisse
@@ -49,8 +53,8 @@ export class ExpenseRepository {
             referenceId: expense.id,
             userId: data.userId,
             description: `Dépense: ${expense.description || expenseNumber}`,
-            operationId: uuidv4()
-          }
+            operationId: uuidv4(),
+          },
         });
 
         await tx.syncQueue.create({
@@ -58,8 +62,8 @@ export class ExpenseRepository {
             entity: 'CashMovement',
             entityId: cashMovement.id,
             operation: 'INSERT',
-            payload: JSON.stringify(cashMovement)
-          }
+            payload: JSON.stringify(cashMovement),
+          },
         });
       }
 
@@ -76,7 +80,7 @@ export class ExpenseRepository {
       // Update Expense
       const updatedExpense = await tx.expense.update({
         where: { id },
-        data: { status: 'CANCELLED' }
+        data: { status: 'CANCELLED' },
       });
 
       await tx.syncQueue.create({
@@ -84,8 +88,8 @@ export class ExpenseRepository {
           entity: 'Expense',
           entityId: updatedExpense.id,
           operation: 'UPDATE',
-          payload: JSON.stringify(updatedExpense)
-        }
+          payload: JSON.stringify(updatedExpense),
+        },
       });
 
       // S'il était payé, on génère un Refund
@@ -100,8 +104,8 @@ export class ExpenseRepository {
             referenceId: expense.id,
             userId: userId,
             description: `Annulation dépense: ${expense.expenseNumber}`,
-            operationId: uuidv4()
-          }
+            operationId: uuidv4(),
+          },
         });
 
         await tx.syncQueue.create({
@@ -109,8 +113,8 @@ export class ExpenseRepository {
             entity: 'CashMovement',
             entityId: cashMovement.id,
             operation: 'INSERT',
-            payload: JSON.stringify(cashMovement)
-          }
+            payload: JSON.stringify(cashMovement),
+          },
         });
       }
 
@@ -123,9 +127,9 @@ export class ExpenseRepository {
       include: {
         category: true,
         supplier: true,
-        user: { select: { id: true, name: true } }
+        user: { select: { id: true, name: true } },
       },
-      orderBy: { date: 'desc' }
+      orderBy: { date: 'desc' },
     });
   }
 
@@ -135,8 +139,8 @@ export class ExpenseRepository {
       include: {
         category: true,
         supplier: true,
-        user: { select: { id: true, name: true } }
-      }
+        user: { select: { id: true, name: true } },
+      },
     });
   }
 }

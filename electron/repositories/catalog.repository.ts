@@ -1,5 +1,4 @@
-import { prisma } from '../services/prisma';
-import { Prisma } from '@prisma/client';
+import { prisma, Prisma } from '../services/prisma';
 import { enqueueSyncAction } from './sync.repository';
 
 export class CatalogRepository {

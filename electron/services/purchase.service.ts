@@ -16,10 +16,13 @@ export const purchaseService = {
     return purchase;
   },
 
-  async createPurchase(data: CreatePurchaseInput) {
+  async createPurchase(data: Omit<CreatePurchaseInput, 'userId'>) {
     if (!data.supplierId) throw new Error('Fournisseur requis');
     if (!data.items || data.items.length === 0)
       throw new Error('Un achat doit contenir au moins un produit');
+
+    const user = authService.getCurrentUser();
+    if (!user) throw new Error('Non authentifié');
 
     // Calcul de validation côté serveur (optionnel mais recommandé)
     let calculatedSubtotal = 0;
@@ -34,7 +37,7 @@ export const purchaseService = {
       // throw new Error('Incohérence des sous-totaux');
     }
 
-    return purchaseRepository.createPurchase(data);
+    return purchaseRepository.createPurchase({ ...data, userId: user.id });
   },
 
   async receivePurchase(purchaseId: string, itemsReceived: ReceivePurchaseItemInput[]) {

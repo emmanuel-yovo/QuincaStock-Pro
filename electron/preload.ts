@@ -1,7 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron';
 
 contextBridge.exposeInMainWorld('electron', {
-
   auth: {
     login: (data: any) => ipcRenderer.invoke('auth:login', data),
     logout: () => ipcRenderer.invoke('auth:logout'),
@@ -55,7 +54,8 @@ contextBridge.exposeInMainWorld('electron', {
     cancel: (id: string) => ipcRenderer.invoke('expense:cancel', id),
   },
   finance: {
-    dashboard: (startDate: string, endDate: string) => ipcRenderer.invoke('finance:dashboard', { startDate, endDate }),
+    dashboard: (startDate: string, endDate: string) =>
+      ipcRenderer.invoke('finance:dashboard', { startDate, endDate }),
     cashReport: (date: string) => ipcRenderer.invoke('finance:cash-report', date),
   },
   customer: {
@@ -87,7 +87,8 @@ contextBridge.exposeInMainWorld('electron', {
     get: (sessionId: string) => ipcRenderer.invoke('inventory:get', sessionId),
     create: (data: any) => ipcRenderer.invoke('inventory:create', data),
     count: (data: any) => ipcRenderer.invoke('inventory:count', data),
-    validate: (sessionId: string, override?: boolean) => ipcRenderer.invoke('inventory:validate', { sessionId, override }),
+    validate: (sessionId: string, override?: boolean) =>
+      ipcRenderer.invoke('inventory:validate', { sessionId, override }),
     cancel: (sessionId: string) => ipcRenderer.invoke('inventory:cancel', sessionId),
   },
   cashSession: {
@@ -115,7 +116,8 @@ contextBridge.exposeInMainWorld('electron', {
 
     listProducts: () => ipcRenderer.invoke('catalog:products:list'),
     createProduct: (data: any) => ipcRenderer.invoke('catalog:products:create', data),
-    updateProduct: (id: string, data: any) => ipcRenderer.invoke('catalog:products:update', id, data),
+    updateProduct: (id: string, data: any) =>
+      ipcRenderer.invoke('catalog:products:update', id, data),
     deleteProduct: (id: string) => ipcRenderer.invoke('catalog:products:delete', id),
   },
 

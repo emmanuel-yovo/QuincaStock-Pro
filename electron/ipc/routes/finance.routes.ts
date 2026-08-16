@@ -12,13 +12,13 @@ export function registerFinanceRoutes() {
     channel: 'finance:dashboard',
     schema: dateRangeSchema,
     handler: ({ startDate, endDate }) => financeService.getDashboardMetrics(startDate, endDate),
-    requirePermission: 'finance:read'
+    requirePermission: 'finance:read',
   });
 
   registerIpcRoute({
     channel: 'finance:cash-report',
     schema: z.string().transform((str) => new Date(str)),
     handler: (date) => financeService.getCashReport(date),
-    requirePermission: 'finance:read'
+    requirePermission: 'finance:read',
   });
 }

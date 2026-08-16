@@ -1,9 +1,19 @@
 import { useState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/card';
-import { Activity, DollarSign, Package, AlertTriangle, Users, TrendingUp, TrendingDown, ClipboardList } from 'lucide-react';
+import {
+  Activity,
+  DollarSign,
+  Package,
+  AlertTriangle,
+  Users,
+  TrendingUp,
+  TrendingDown,
+  ClipboardList,
+} from 'lucide-react';
 
 export function AdminDashboard() {
   const [data, setData] = useState<any>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     loadData();
@@ -13,12 +23,27 @@ export function AdminDashboard() {
     try {
       const result = await window.electron.dashboard.get();
       setData(result);
-    } catch (e) {
+    } catch (e: any) {
       console.error(e);
+      setError(e.message || String(e));
     }
   };
 
-  if (!data) return <div className="p-6 flex justify-center items-center h-full">Chargement du tableau de bord...</div>;
+  if (error) {
+    return (
+      <div className="p-6 flex flex-col justify-center items-center h-full text-red-500">
+        <p>Erreur lors du chargement du tableau de bord :</p>
+        <pre className="mt-4 p-4 bg-red-100 rounded text-sm">{error}</pre>
+      </div>
+    );
+  }
+
+  if (!data)
+    return (
+      <div className="p-6 flex justify-center items-center h-full">
+        Chargement du tableau de bord...
+      </div>
+    );
 
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6">
@@ -54,7 +79,9 @@ export function AdminDashboard() {
             <TrendingDown className="w-4 h-4 text-red-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-red-600">{data.expensesMonth.toLocaleString()} F</div>
+            <div className="text-2xl font-bold text-red-600">
+              {data.expensesMonth.toLocaleString()} F
+            </div>
           </CardContent>
         </Card>
         <Card>
@@ -63,10 +90,14 @@ export function AdminDashboard() {
             <TrendingUp className="w-4 h-4 text-green-500" />
           </CardHeader>
           <CardContent>
-            <div className={`text-2xl font-bold ${data.netProfitMonth >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+            <div
+              className={`text-2xl font-bold ${data.netProfitMonth >= 0 ? 'text-green-600' : 'text-red-600'}`}
+            >
               {data.netProfitMonth.toLocaleString()} F
             </div>
-            <p className="text-xs text-muted-foreground">Marge brute: {data.grossMarginMonth.toLocaleString()} F</p>
+            <p className="text-xs text-muted-foreground">
+              Marge brute: {data.grossMarginMonth.toLocaleString()} F
+            </p>
           </CardContent>
         </Card>
       </div>
@@ -75,30 +106,42 @@ export function AdminDashboard() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <Card className="col-span-1">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Users className="w-4 h-4"/> Créances Clients</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              <Users className="w-4 h-4" /> Créances Clients
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-orange-500">{data.customerReceivables.toLocaleString()} F</div>
+            <div className="text-3xl font-bold text-orange-500">
+              {data.customerReceivables.toLocaleString()} F
+            </div>
             <p className="text-sm text-muted-foreground mt-2">Dettes à recouvrer</p>
           </CardContent>
         </Card>
-        
+
         <Card className="col-span-1">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2"><DollarSign className="w-4 h-4"/> Dettes Fournisseurs</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              <DollarSign className="w-4 h-4" /> Dettes Fournisseurs
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-red-500">{data.supplierDebt.toLocaleString()} F</div>
+            <div className="text-3xl font-bold text-red-500">
+              {data.supplierDebt.toLocaleString()} F
+            </div>
             <p className="text-sm text-muted-foreground mt-2">Factures à payer</p>
           </CardContent>
         </Card>
 
         <Card className="col-span-1">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Package className="w-4 h-4"/> Valeur du Stock</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              <Package className="w-4 h-4" /> Valeur du Stock
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-blue-600">{data.stockValue.toLocaleString()} F</div>
+            <div className="text-3xl font-bold text-blue-600">
+              {data.stockValue.toLocaleString()} F
+            </div>
             <p className="text-sm text-muted-foreground mt-2">Valorisation au prix d'achat</p>
           </CardContent>
         </Card>
@@ -142,7 +185,6 @@ export function AdminDashboard() {
           </CardContent>
         </Card>
       </div>
-
     </div>
   );
 }

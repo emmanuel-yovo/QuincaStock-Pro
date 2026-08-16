@@ -1,6 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/card';
-import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '../../components/ui/table';
+import {
+  Table,
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
+} from '../../components/ui/table';
 import { Button } from '../../components/ui/button';
 import { useNavigate } from 'react-router-dom';
 
@@ -62,14 +69,20 @@ export function ReceivablesPage() {
                 <TableRow key={r.customer.id}>
                   <TableCell>
                     <div className="font-semibold">{r.customer.name}</div>
-                    {r.customer.companyName && <div className="text-xs text-muted-foreground">{r.customer.companyName}</div>}
+                    {r.customer.companyName && (
+                      <div className="text-xs text-muted-foreground">{r.customer.companyName}</div>
+                    )}
                   </TableCell>
                   <TableCell>{r.customer.phone || '-'}</TableCell>
                   <TableCell className="text-right font-bold text-red-600">
                     {r.balance.toLocaleString()} FCFA
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button variant="outline" size="sm" onClick={() => navigate(`/customers/${r.customer.id}`)}>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => navigate(`/customers/${r.customer.id}`)}
+                    >
                       Voir / Payer
                     </Button>
                   </TableCell>
@@ -77,7 +90,9 @@ export function ReceivablesPage() {
               ))}
               {data.allReceivables.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={4} className="text-center py-4 text-muted-foreground">Aucune dette en cours.</TableCell>
+                  <TableCell colSpan={4} className="text-center py-4 text-muted-foreground">
+                    Aucune dette en cours.
+                  </TableCell>
                 </TableRow>
               )}
             </TableBody>

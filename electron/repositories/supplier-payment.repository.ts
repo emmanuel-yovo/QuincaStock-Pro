@@ -87,8 +87,8 @@ export const supplierPaymentRepository = {
           referenceId: payment.id,
           userId: data.userId,
           description: `Paiement fournisseur`,
-          operationId: uuidv4()
-        }
+          operationId: uuidv4(),
+        },
       });
       await enqueueSyncAction(tx as any, 'CashMovement', cashMovement.id, 'INSERT', cashMovement);
 

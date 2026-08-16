@@ -13,7 +13,15 @@ export class ExpenseService {
     return expense;
   }
 
-  async create(data: { categoryId: string; amount: number; paymentMethod: string; description?: string; supplierId?: string; reference?: string; notes?: string }) {
+  async create(data: {
+    categoryId: string;
+    amount: number;
+    paymentMethod: string;
+    description?: string;
+    supplierId?: string;
+    reference?: string;
+    notes?: string;
+  }) {
     if (data.amount <= 0) throw new Error('Le montant doit être supérieur à zéro');
     if (!data.categoryId) throw new Error('La catégorie est requise');
 
@@ -22,7 +30,7 @@ export class ExpenseService {
 
     const expense = await expenseRepository.create({
       ...data,
-      userId: user.id
+      userId: user.id,
     });
 
     syncEngine.sync();

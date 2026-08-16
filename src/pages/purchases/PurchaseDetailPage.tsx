@@ -4,7 +4,14 @@ import { ArrowLeft, PackageCheck } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
-import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '../../components/ui/table';
+import {
+  Table,
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
+} from '../../components/ui/table';
 
 export function PurchaseDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -22,7 +29,7 @@ export function PurchaseDetailPage() {
     try {
       const data = await window.electron.purchase.get(id!);
       setPurchase(data);
-      
+
       const initialReceiveData: Record<string, number> = {};
       data.items.forEach((item: any) => {
         initialReceiveData[item.id] = 0; // Default to 0, user inputs what they receive
@@ -34,16 +41,17 @@ export function PurchaseDetailPage() {
   };
 
   const handleReceiveChange = (itemId: string, val: number) => {
-    setReceiveData(prev => ({ ...prev, [itemId]: val }));
+    setReceiveData((prev) => ({ ...prev, [itemId]: val }));
   };
 
   const handleReceiveSubmit = async () => {
     try {
       const itemsToReceive = Object.keys(receiveData)
-        .map(key => ({ purchaseItemId: key, quantityReceived: receiveData[key] }))
-        .filter(i => i.quantityReceived > 0);
+        .map((key) => ({ purchaseItemId: key, quantityReceived: receiveData[key] }))
+        .filter((i) => i.quantityReceived > 0);
 
-      if (itemsToReceive.length === 0) return alert('Veuillez spécifier au moins une quantité à réceptionner');
+      if (itemsToReceive.length === 0)
+        return alert('Veuillez spécifier au moins une quantité à réceptionner');
 
       await window.electron.purchase.receive(purchase.id, itemsToReceive);
       loadPurchase();
@@ -64,7 +72,9 @@ export function PurchaseDetailPage() {
         </Button>
         <div className="flex-1">
           <h1 className="text-3xl font-bold tracking-tight">Commande {purchase.purchaseNumber}</h1>
-          <p className="text-muted-foreground">{purchase.supplier?.name} - {new Date(purchase.date).toLocaleDateString()}</p>
+          <p className="text-muted-foreground">
+            {purchase.supplier?.name} - {new Date(purchase.date).toLocaleDateString()}
+          </p>
         </div>
         <div className="text-right">
           <div className="text-sm text-muted-foreground">Statut</div>
@@ -96,13 +106,15 @@ export function PurchaseDetailPage() {
                       <TableCell>{item.product?.name}</TableCell>
                       <TableCell className="text-right">{item.quantityOrdered}</TableCell>
                       <TableCell className="text-right">{item.quantityReceived}</TableCell>
-                      <TableCell className="text-right">{item.unitCost.toLocaleString()} FCFA</TableCell>
+                      <TableCell className="text-right">
+                        {item.unitCost.toLocaleString()} FCFA
+                      </TableCell>
                       {canReceive && (
                         <TableCell className="text-right">
-                          <Input 
-                            type="number" 
-                            min="0" 
-                            max={maxReceive} 
+                          <Input
+                            type="number"
+                            min="0"
+                            max={maxReceive}
                             value={receiveData[item.id] || 0}
                             onChange={(e) => handleReceiveChange(item.id, Number(e.target.value))}
                             disabled={maxReceive === 0}
@@ -114,7 +126,7 @@ export function PurchaseDetailPage() {
                 })}
               </TableBody>
             </Table>
-            
+
             {canReceive && (
               <div className="mt-6 flex justify-end">
                 <Button onClick={handleReceiveSubmit} className="gap-2">

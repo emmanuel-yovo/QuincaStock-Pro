@@ -2,6 +2,7 @@ import { prisma } from './prisma';
 import fs from 'fs';
 import path from 'path';
 import { app } from 'electron';
+import { pathService } from './path.service';
 
 export const exportService = {
   async exportSalesToCSV(filters?: any) {
@@ -59,7 +60,7 @@ export const exportService = {
     const csvContent = [header, ...rows].join('\n');
 
     // Sauvegarder dans Downloads par défaut
-    const downloadsPath = app.getPath('downloads');
+    const downloadsPath = pathService.getDownloadsPath();
     const fileName = `export_ventes_${Date.now()}.csv`;
     const filePath = path.join(downloadsPath, fileName);
 

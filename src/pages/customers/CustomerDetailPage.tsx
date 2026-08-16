@@ -3,10 +3,29 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
-import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '../../components/ui/table';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../../components/ui/dialog';
+import {
+  Table,
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
+} from '../../components/ui/table';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '../../components/ui/dialog';
 import { Label } from '../../components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../components/ui/select';
 import { ArrowLeft, CreditCard, Receipt } from 'lucide-react';
 import { format } from 'date-fns';
 
@@ -41,7 +60,9 @@ export function CustomerDetailPage() {
   const handleRegisterPayment = async () => {
     if (paymentAmount <= 0) return alert('Le montant doit être supérieur à 0');
     if (balanceData && paymentAmount > balanceData.balance) {
-      const confirm = window.confirm(`Le montant (${paymentAmount}) est supérieur à la dette actuelle (${balanceData.balance}). Confirmer ?`);
+      const confirm = window.confirm(
+        `Le montant (${paymentAmount}) est supérieur à la dette actuelle (${balanceData.balance}). Confirmer ?`,
+      );
       if (!confirm) return;
     }
 
@@ -70,7 +91,9 @@ export function CustomerDetailPage() {
           Retour
         </Button>
         <h1 className="text-3xl font-bold tracking-tight">{customer.name}</h1>
-        {customer.companyName && <span className="text-xl text-muted-foreground">({customer.companyName})</span>}
+        {customer.companyName && (
+          <span className="text-xl text-muted-foreground">({customer.companyName})</span>
+        )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -79,11 +102,24 @@ export function CustomerDetailPage() {
             <CardTitle>Informations</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div><span className="text-muted-foreground">ID:</span> {customer.publicId}</div>
-            <div><span className="text-muted-foreground">Téléphone:</span> {customer.phone || '-'}</div>
-            <div><span className="text-muted-foreground">Email:</span> {customer.email || '-'}</div>
-            <div><span className="text-muted-foreground">Adresse:</span> {customer.address || '-'}</div>
-            <div><span className="text-muted-foreground">Limite de Crédit:</span> {customer.creditLimit > 0 ? customer.creditLimit.toLocaleString() + ' FCFA' : '0 (Pas de crédit)'}</div>
+            <div>
+              <span className="text-muted-foreground">ID:</span> {customer.publicId}
+            </div>
+            <div>
+              <span className="text-muted-foreground">Téléphone:</span> {customer.phone || '-'}
+            </div>
+            <div>
+              <span className="text-muted-foreground">Email:</span> {customer.email || '-'}
+            </div>
+            <div>
+              <span className="text-muted-foreground">Adresse:</span> {customer.address || '-'}
+            </div>
+            <div>
+              <span className="text-muted-foreground">Limite de Crédit:</span>{' '}
+              {customer.creditLimit > 0
+                ? customer.creditLimit.toLocaleString() + ' FCFA'
+                : '0 (Pas de crédit)'}
+            </div>
           </CardContent>
         </Card>
 
@@ -93,7 +129,9 @@ export function CustomerDetailPage() {
           </CardHeader>
           <CardContent className="space-y-4 text-center">
             <div className="text-sm text-muted-foreground">Solde Dû (Dette)</div>
-            <div className={`text-4xl font-bold ${balanceData?.balance > 0 ? 'text-red-600' : 'text-green-600'}`}>
+            <div
+              className={`text-4xl font-bold ${balanceData?.balance > 0 ? 'text-red-600' : 'text-green-600'}`}
+            >
               {balanceData ? balanceData.balance.toLocaleString() : '...'} FCFA
             </div>
             {balanceData?.balance > 0 && (
@@ -111,11 +149,15 @@ export function CustomerDetailPage() {
           <CardContent className="space-y-4">
             <div className="flex justify-between items-center border-b pb-2">
               <span className="text-muted-foreground">Total des Ventes:</span>
-              <span className="font-semibold">{balanceData ? balanceData.totalSales.toLocaleString() : '...'} FCFA</span>
+              <span className="font-semibold">
+                {balanceData ? balanceData.totalSales.toLocaleString() : '...'} FCFA
+              </span>
             </div>
             <div className="flex justify-between items-center border-b pb-2">
               <span className="text-muted-foreground">Total Payé:</span>
-              <span className="font-semibold">{balanceData ? balanceData.totalPayments.toLocaleString() : '...'} FCFA</span>
+              <span className="font-semibold">
+                {balanceData ? balanceData.totalPayments.toLocaleString() : '...'} FCFA
+              </span>
             </div>
           </CardContent>
         </Card>
@@ -139,14 +181,18 @@ export function CustomerDetailPage() {
               {history?.payments?.map((p: any) => (
                 <TableRow key={p.id}>
                   <TableCell>{format(new Date(p.date), 'dd/MM/yyyy HH:mm')}</TableCell>
-                  <TableCell className="font-bold text-green-600">+{p.amount.toLocaleString()} FCFA</TableCell>
+                  <TableCell className="font-bold text-green-600">
+                    +{p.amount.toLocaleString()} FCFA
+                  </TableCell>
                   <TableCell>{p.method}</TableCell>
                   <TableCell>{p.sale ? p.sale.saleNumber : 'Paiement Global'}</TableCell>
                 </TableRow>
               ))}
               {(!history?.payments || history.payments.length === 0) && (
                 <TableRow>
-                  <TableCell colSpan={4} className="text-center py-4 text-muted-foreground">Aucun paiement enregistré.</TableCell>
+                  <TableCell colSpan={4} className="text-center py-4 text-muted-foreground">
+                    Aucun paiement enregistré.
+                  </TableCell>
                 </TableRow>
               )}
             </TableBody>
@@ -175,11 +221,15 @@ export function CustomerDetailPage() {
                   <TableCell className="font-mono">{s.saleNumber}</TableCell>
                   <TableCell className="font-bold">{s.total.toLocaleString()} FCFA</TableCell>
                   <TableCell>
-                    <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
-                      s.paymentStatus === 'PAID' ? 'bg-green-100 text-green-800' :
-                      s.paymentStatus === 'PARTIAL' ? 'bg-yellow-100 text-yellow-800' :
-                      'bg-red-100 text-red-800'
-                    }`}>
+                    <span
+                      className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
+                        s.paymentStatus === 'PAID'
+                          ? 'bg-green-100 text-green-800'
+                          : s.paymentStatus === 'PARTIAL'
+                            ? 'bg-yellow-100 text-yellow-800'
+                            : 'bg-red-100 text-red-800'
+                      }`}
+                    >
                       {s.paymentStatus}
                     </span>
                   </TableCell>
@@ -187,7 +237,9 @@ export function CustomerDetailPage() {
               ))}
               {(!history?.sales || history.sales.length === 0) && (
                 <TableRow>
-                  <TableCell colSpan={4} className="text-center py-4 text-muted-foreground">Aucune vente enregistrée.</TableCell>
+                  <TableCell colSpan={4} className="text-center py-4 text-muted-foreground">
+                    Aucune vente enregistrée.
+                  </TableCell>
                 </TableRow>
               )}
             </TableBody>
@@ -203,16 +255,27 @@ export function CustomerDetailPage() {
           <div className="grid gap-4 py-4">
             <div className="grid grid-cols-4 items-center gap-4">
               <Label className="text-right">Dette Actuelle</Label>
-              <div className="col-span-3 font-bold text-red-600">{balanceData?.balance.toLocaleString()} FCFA</div>
+              <div className="col-span-3 font-bold text-red-600">
+                {balanceData?.balance.toLocaleString()} FCFA
+              </div>
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label className="text-right">Montant Reçu</Label>
-              <Input type="number" min="0" className="col-span-3" value={paymentAmount} onChange={(e) => setPaymentAmount(Number(e.target.value))} />
+              <Input
+                type="number"
+                min="0"
+                className="col-span-3"
+                value={paymentAmount}
+                onChange={(e) => setPaymentAmount(Number(e.target.value))}
+              />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label className="text-right">Méthode</Label>
               <div className="col-span-3">
-                <Select value={paymentMethod} onValueChange={(val) => setPaymentMethod(val as string)}>
+                <Select
+                  value={paymentMethod}
+                  onValueChange={(val) => setPaymentMethod(val as string)}
+                >
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
@@ -227,7 +290,9 @@ export function CustomerDetailPage() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsPaymentDialogOpen(false)}>Annuler</Button>
+            <Button variant="outline" onClick={() => setIsPaymentDialogOpen(false)}>
+              Annuler
+            </Button>
             <Button onClick={handleRegisterPayment}>Valider Paiement</Button>
           </DialogFooter>
         </DialogContent>
